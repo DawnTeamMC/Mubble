@@ -15,10 +15,8 @@ import fr.hugman.mubble.platformer.access.MoveSelector;
 import fr.hugman.mubble.platformer.move.ArcMove;
 import fr.hugman.mubble.platformer.move.PlatformerMoves;
 import fr.hugman.mubble.platformer.move.MoveSettings;
-import fr.hugman.mubble.platformer.replay.PlatformerRecording;
 import fr.hugman.mubble.platformer.sim.PlatformerInputFrame;
 import fr.hugman.mubble.platformer.sim.PlatformerState;
-import fr.hugman.mubble.platformer.sim.MoveResult;
 import fr.hugman.mubble.platformer.item.PlatformerMovementComponent;
 import fr.hugman.mubble.platformer.reward.PlatformerMoveReward;
 import fr.hugman.mubble.platformer.reward.Reward;
@@ -30,7 +28,6 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -200,14 +197,5 @@ public class PlatformerCodecTest {
         var decoded = PlatformerState.read(new FriendlyByteBuf(Unpooled.wrappedBuffer(state.toBytes())));
         assertEquals(PlatformerState.SPIN_GESTURE_TICKS - 1, decoded.spinIndex);
         assertEquals(0, decoded.slopeIndex);
-    }
-
-    @Test
-    @DisplayName("a recording survives a round trip")
-    void recordingRoundTrips() {
-        var frame = new PlatformerInputFrame(1, 0.0F, 1.0F, 0.0F, true, (byte) 1, (byte) 1, (short) 10, (short) 0);
-        var recording = new PlatformerRecording(new Vec3(1.0D, 2.0D, 3.0D), List.of(new PlatformerRecording.Step(frame, Vec3.ZERO,
-                Optional.of(new MoveResult(0.1D, 0.2D, 0.0D, false, false, false)), Optional.of(123L))));
-        CodecAssertions.assertJsonRoundTrip(PlatformerRecording.CODEC, recording);
     }
 }

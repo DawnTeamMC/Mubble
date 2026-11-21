@@ -7,7 +7,6 @@ import static fr.hugman.mubble.platformer.sim.PlatformerInputFrame.SPIN;
 import static fr.hugman.mubble.platformer.sim.PlatformerInputFrame.SPRINT;
 
 import fr.hugman.mubble.platformer.references.PlatformerProfileIds;
-import fr.hugman.mubble.platformer.gym.PlatformerGym;
 import fr.hugman.mubble.platformer.move.PlatformerMove;
 import fr.hugman.mubble.platformer.sim.PlatformerInputFrame;
 import java.util.HashSet;

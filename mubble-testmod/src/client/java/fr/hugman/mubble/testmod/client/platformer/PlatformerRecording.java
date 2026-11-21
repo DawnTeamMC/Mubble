@@ -1,4 +1,4 @@
-package fr.hugman.mubble.platformer.replay;
+package fr.hugman.mubble.testmod.client.platformer;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

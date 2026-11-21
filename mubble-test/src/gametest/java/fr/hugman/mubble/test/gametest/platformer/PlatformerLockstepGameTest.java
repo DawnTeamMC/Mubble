@@ -341,7 +341,8 @@ public class PlatformerLockstepGameTest {
             if (t == 10) {
                 // the server pushes the player, the way a launcher block or an explosion would: during
                 // its own tick, after the packets of the player were handled
-                client.serverCommand("mubble platformer impulse @self 0 0.5 " + launch);
+                client.server().setDeltaMovement(0.0D, 0.5D, launch);
+                client.server().hurtMarked = true;
             }
         }, () -> {
             helper.assertTrue(client.motions() > 0, "the server never sent the push");

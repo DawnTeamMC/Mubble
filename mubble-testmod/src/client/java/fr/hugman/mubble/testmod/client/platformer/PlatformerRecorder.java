@@ -1,4 +1,4 @@
-package fr.hugman.mubble.platformer.client;
+package fr.hugman.mubble.testmod.client.platformer;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
@@ -8,7 +8,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.JsonOps;
 import fr.hugman.mubble.platformer.PlatformerController;
 import fr.hugman.mubble.platformer.PlatformerPrediction;
-import fr.hugman.mubble.platformer.replay.PlatformerRecording;
+import fr.hugman.mubble.platformer.client.LocalPlatformerDriver;
 import fr.hugman.mubble.platformer.sim.PlatformerInputFrame;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.loader.api.FabricLoader;
@@ -33,6 +34,9 @@ import org.jspecify.annotations.Nullable;
  * Recordings go to {@code <game directory>/mubble/platformer_recordings/<name>.json}. A replay feeds the
  * recorded inputs in place of the live ones, from wherever the player stands, then tells in chat at
  * which step the trajectory first left the recorded one, if it did.
+ * <p>
+ * A tool for the development environment only: it lives in the sandbox, so that no released client
+ * can record a run and play it back on a server, frame for frame.
  */
 @Environment(EnvType.CLIENT)
 public final class PlatformerRecorder {
@@ -65,7 +69,13 @@ public final class PlatformerRecorder {
         }
     }
 
-    public static void registerCommands(CommandDispatcher<FabricClientCommandSource> dispatcher) {
+    public static void register() {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> registerCommands(dispatcher));
+        LocalPlatformerDriver.INPUT_OVERRIDE.register(PlatformerRecorder::replayFrame);
+        LocalPlatformerDriver.AFTER_STEP.register(PlatformerRecorder::onStep);
+    }
+
+    private static void registerCommands(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         dispatcher.register(ClientCommands.literal(ROOT).then(ClientCommands.literal("platformer")
                 .then(ClientCommands.literal("record").executes(PlatformerRecorder::record))
                 .then(ClientCommands.literal("stop")
@@ -143,7 +153,7 @@ public final class PlatformerRecorder {
     }
 
     /** The input of the next step: the recorded one during a replay, nothing otherwise. */
-    public static Optional<PlatformerInputFrame> replayFrame(int tick) {
+    private static Optional<PlatformerInputFrame> replayFrame(LocalPlayer player, int tick) {
         var replay = playback;
         if (replay == null) {
             return Optional.empty();
@@ -156,7 +166,7 @@ public final class PlatformerRecorder {
     }
 
     /** Called after every step the driver took. */
-    public static void onStep(LocalPlayer player, PlatformerPrediction.Step step) {
+    private static void onStep(LocalPlayer player, PlatformerPrediction.Step step) {
         var payload = step.payload();
         var captured = capture;
         if (captured != null) {
@@ -182,13 +192,5 @@ public final class PlatformerRecorder {
                         : Component.translatable("commands.mubble_client.platformer.replay.diverged", replay.name, replay.divergence));
             }
         }
-    }
-
-    public static boolean isRecording() {
-        return capture != null;
-    }
-
-    public static boolean isReplaying() {
-        return playback != null;
     }
 }

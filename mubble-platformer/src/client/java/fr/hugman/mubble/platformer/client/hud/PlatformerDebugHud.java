@@ -3,7 +3,6 @@ package fr.hugman.mubble.platformer.client.hud;
 import fr.hugman.mubble.platformer.client.PlatformerClientConfig;
 import fr.hugman.mubble.platformer.client.PlatformerClientInput;
 import fr.hugman.mubble.platformer.client.PlatformerKeyMappings;
-import fr.hugman.mubble.platformer.client.PlatformerRecorder;
 import fr.hugman.mubble.platformer.client.animation.PlatformerPlayerAnimator;
 import fr.hugman.mubble.platformer.client.camera.PlatformerCamera;
 import fr.hugman.mubble.platformer.PlatformerController;
@@ -62,8 +61,7 @@ public final class PlatformerDebugHud {
         var lines = new ArrayList<Component>();
         var access = controller.access();
         var profile = controller.isActive() ? access.profile().map(key -> key.identifier().toString()).orElse("?") : "off";
-        var recorder = PlatformerRecorder.isRecording() ? "  [recording]" : PlatformerRecorder.isReplaying() ? "  [replaying]" : "";
-        lines.add(Component.literal("Platformer: " + profile + (controller.isSuspended() ? " (suspended)" : "") + recorder));
+        lines.add(Component.literal("Platformer: " + profile + (controller.isSuspended() ? " (suspended)" : "")));
         if (controller.isDriving()) {
             var state = controller.state();
             lines.add(Component.literal("Move: " + state.move + " #" + state.moveSeq + " t=" + state.moveTicks + " " + state.pose.name().toLowerCase(Locale.ROOT)));

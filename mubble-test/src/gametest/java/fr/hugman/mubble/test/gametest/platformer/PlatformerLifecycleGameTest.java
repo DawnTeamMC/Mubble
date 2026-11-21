@@ -434,11 +434,11 @@ public class PlatformerLifecycleGameTest {
     public void unlockingByCommandAndByReward(GameTestHelper helper) {
         var client = player(helper);
         var player = client.server();
-        client.serverCommand("mubble platformer unlock @self mubble:dive");
+        client.serverCommand("platformer unlock @self mubble:dive");
         helper.assertTrue(PlatformerUnlocks.get(player).owns(PlatformerMoves.DIVE), "a move unlocked by command");
-        client.serverCommand("mubble platformer unlock @self #mubble:wall");
+        client.serverCommand("platformer unlock @self #mubble:wall");
         helper.assertTrue(PlatformerUnlocks.get(player).owns(PlatformerMoves.WALL_JUMP) && PlatformerUnlocks.get(player).owns(PlatformerMoves.WALL_SLIDE), "a tag unlocked by command");
-        client.serverCommand("mubble platformer lock @self mubble:dive");
+        client.serverCommand("platformer lock @self mubble:dive");
         helper.assertFalse(PlatformerUnlocks.get(player).owns(PlatformerMoves.DIVE), "a move locked by command");
 
         new PlatformerMoveReward(List.of(MoveSelector.move(PlatformerMoveIds.GROUND_POUND))).grant(player);

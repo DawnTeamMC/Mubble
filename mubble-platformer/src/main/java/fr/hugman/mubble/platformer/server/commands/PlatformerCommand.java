@@ -17,7 +17,6 @@ import fr.hugman.mubble.platformer.access.AccessMode;
 import fr.hugman.mubble.platformer.access.PlatformerSource;
 import fr.hugman.mubble.platformer.access.PlatformerSources;
 import fr.hugman.mubble.platformer.access.MoveSelector;
-import fr.hugman.mubble.platformer.gym.PlatformerGym;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
@@ -29,17 +28,14 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.ResourceKeyArgument;
 import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
-import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
-import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code /mubble platformer}: everything about the platformer movement of players, for operators.
+ * {@code /platformer}: who has the platformer movement, under which profile and with which moves, for operators.
  */
 public class PlatformerCommand {
     private static final String TARGETS = "targets";
@@ -48,10 +44,8 @@ public class PlatformerCommand {
     private static final String DEFINITION = "definition";
     private static final String MOVE = "move";
     private static final String PROFILE = "profile";
-    private static final String POS = "pos";
-    private static final String VELOCITY = "velocity";
 
-    /** The id of the source {@code /mubble platformer profile} manages. */
+    /** The id of the source {@code /platformer profile} manages. */
     public static final Identifier COMMAND_PROFILE_SOURCE = Mubble.id("command/profile");
 
     private static final DynamicCommandExceptionType INVALID_SOURCE = new DynamicCommandExceptionType(error -> Component.translatable("commands.mubble.platformer.source.invalid", error));
@@ -61,7 +55,7 @@ public class PlatformerCommand {
     private static final SimpleCommandExceptionType NOTHING_CHANGED = new SimpleCommandExceptionType(Component.translatable("commands.mubble.platformer.unchanged"));
 
     /**
-     * The body of {@code /mubble platformer source add}: a source without its id, and with a duration in
+     * The body of {@code /platformer source add}: a source without its id, and with a duration in
      * ticks rather than an expiry date.
      */
     private record SourceBody(Optional<ResourceKey<PlatformerProfile>> profile, Map<MoveSelector, AccessMode> moves, int priority, Optional<Integer> duration) {
@@ -74,9 +68,7 @@ public class PlatformerCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
-        dispatcher.register(Commands.literal(Mubble.MOD_ID)
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(platformer()));
+        dispatcher.register(platformer().requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> platformer() {
@@ -103,23 +95,11 @@ public class PlatformerCommand {
                         .then(Commands.argument(TARGETS, EntityArgument.players())
                                 .then(Commands.argument(MOVE, ResourceOrTagKeyArgument.resourceOrTagKey(PlatformerRegistries.PLATFORMER_MOVE))
                                         .executes(cc -> unlock(cc.getSource(), EntityArgument.getPlayers(cc, TARGETS), selector(cc.getArgument(MOVE, ResourceOrTagKeyArgument.Result.class)), false)))))
-                .then(Commands.literal("inspect")
-                        .executes(cc -> inspect(cc.getSource(), cc.getSource().getPlayerOrException()))
-                        .then(Commands.argument(TARGET, EntityArgument.player())
-                                .executes(cc -> inspect(cc.getSource(), EntityArgument.getPlayer(cc, TARGET)))))
                 .then(Commands.literal("profile")
                         .then(Commands.argument(TARGETS, EntityArgument.players())
                                 .then(Commands.literal("clear")
                                         .executes(cc -> removeSource(cc.getSource(), EntityArgument.getPlayers(cc, TARGETS), COMMAND_PROFILE_SOURCE)))
-                                .then(profileArgument())))
-                .then(Commands.literal("gym")
-                        .executes(cc -> buildGym(cc.getSource(), net.minecraft.core.BlockPos.containing(cc.getSource().getPosition())))
-                        .then(Commands.argument(POS, BlockPosArgument.blockPos())
-                                .executes(cc -> buildGym(cc.getSource(), BlockPosArgument.getLoadedBlockPos(cc, POS)))))
-                .then(Commands.literal("impulse")
-                        .then(Commands.argument(TARGETS, EntityArgument.players())
-                                .then(Commands.argument(VELOCITY, Vec3Argument.vec3(false))
-                                        .executes(cc -> impulse(cc.getSource(), EntityArgument.getPlayers(cc, TARGETS), Vec3Argument.getVec3(cc, VELOCITY))))));
+                                .then(profileArgument())));
     }
 
     /** The profile to set, optionally followed by the mode every move gets; modes are literals so that clients need no custom argument type. */
@@ -212,42 +192,6 @@ public class PlatformerCommand {
         var platformerSource = new PlatformerSource(COMMAND_PROFILE_SOURCE, Optional.of(profile), moves, 1000, Optional.empty());
         targets.forEach(player -> PlatformerSources.add(player, platformerSource));
         source.sendSuccess(() -> Component.translatable("commands.mubble.platformer.profile.success", profile.identifier().toString(), targets.size()), true);
-        return targets.size();
-    }
-
-    private static int inspect(CommandSourceStack source, ServerPlayer target) {
-        var controller = PlatformerController.of(target);
-        var access = controller.access();
-        var state = controller.state();
-        var validation = controller.validation();
-        source.sendSuccess(() -> Component.translatable("commands.mubble.platformer.inspect.header", target.getDisplayName()), false);
-        source.sendSuccess(() -> Component.literal(" profile: " + access.profile().map(key -> key.identifier().toString()).orElse("none")
-                + (controller.isSuspended() ? " (suspended)" : "")), false);
-        if (controller.isDriving()) {
-            source.sendSuccess(() -> Component.literal(" state: " + state), false);
-        }
-        source.sendSuccess(() -> Component.literal(" sources: " + access.sources().stream().map(s -> s.id().toString()).toList()), false);
-        source.sendSuccess(() -> Component.literal(" modes: " + access.modes().entrySet().stream().map(e -> e.getKey() + "=" + e.getValue().getSerializedName()).sorted().toList()), false);
-        source.sendSuccess(() -> Component.literal(" owned: " + access.unlocks().moves().stream().map(key -> key.identifier().toString()).sorted().toList()), false);
-        source.sendSuccess(() -> Component.literal(" validation: " + validation.accepted + " accepted, " + validation.corrected + " corrected, " + validation.rejected + " rejected"), false);
-        if (validation.lastRejection != null) {
-            source.sendSuccess(() -> Component.literal(" last rejection: " + validation.lastRejection), false);
-        }
-        return controller.isDriving() ? 1 : 0;
-    }
-
-    private static int buildGym(CommandSourceStack source, net.minecraft.core.BlockPos origin) {
-        PlatformerGym.build(source.getLevel(), origin);
-        source.sendSuccess(() -> Component.translatable("commands.mubble.platformer.gym.success", origin.getX(), origin.getY(), origin.getZ()), true);
-        return 1;
-    }
-
-    private static int impulse(CommandSourceStack source, Collection<ServerPlayer> targets, Vec3 velocity) {
-        for (var player : targets) {
-            player.setDeltaMovement(velocity);
-            player.hurtMarked = true;
-        }
-        source.sendSuccess(() -> Component.translatable("commands.mubble.platformer.impulse.success", targets.size()), true);
         return targets.size();
     }
 }

@@ -1,4 +1,4 @@
-package fr.hugman.mubble.platformer.gym;
+package fr.hugman.mubble.test.gametest.platformer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The movement gym: labelled lanes measuring every number of the default profile, built in place by
- * {@code /mubble platformer gym}.
+ * The movement gym: labelled lanes measuring every number of the default profile, which
+ * {@link PlatformerGymGameTest} runs flat out.
  * <p>
  * Each lane runs along +x from its start, a sign at its start telling what it measures. Lanes are 6
  * blocks apart along +z. The figures are the ones of {@code mubble:trial}: a jump of 2.2 blocks

@@ -133,9 +133,9 @@ public final class PlatformerTranslations {
 
         // commands
         t.put(command("source.invalid"), pair("Invalid platformer source: %s", "Source plateforme invalide : %s"));
-        t.put(command("source.unknown"), pair("No player has an platformer source named %s", "Aucun joueur n'a de source plateforme nommée %s"));
-        t.put(command("move.invalid"), pair("%s is not an platformer move", "%s n'est pas un mouvement plateforme"));
-        t.put(command("profile.invalid"), pair("%s is not an platformer profile", "%s n'est pas un profil plateforme"));
+        t.put(command("source.unknown"), pair("No player has a platformer source named %s", "Aucun joueur n'a de source plateforme nommée %s"));
+        t.put(command("move.invalid"), pair("%s is not a platformer move", "%s n'est pas un mouvement plateforme"));
+        t.put(command("profile.invalid"), pair("%s is not a platformer profile", "%s n'est pas un profil plateforme"));
         t.put(command("unchanged"), pair("Nothing changed", "Rien n'a changé"));
         t.put(command("source.add.success"), pair("Added the platformer source %s to %s player(s)", "Source plateforme %s ajoutée à %s joueur(s)"));
         t.put(command("source.remove.success"), pair("Removed the platformer source %s from %s player(s)", "Source plateforme %s retirée de %s joueur(s)"));
@@ -144,20 +144,6 @@ public final class PlatformerTranslations {
         t.put(command("unlock.success"), pair("Unlocked %s for %s player(s)", "%s débloqué pour %s joueur(s)"));
         t.put(command("lock.success"), pair("Locked %s for %s player(s)", "%s verrouillé pour %s joueur(s)"));
         t.put(command("profile.success"), pair("Set the platformer profile %s for %s player(s)", "Profil plateforme %s appliqué à %s joueur(s)"));
-        t.put(command("inspect.header"), pair("Platformer movement of %s:", "Déplacements plateforme de %s :"));
-        t.put(command("gym.success"), pair("Built the movement gym at %s, %s, %s", "Gymnase de déplacement construit en %s, %s, %s"));
-        t.put(command("impulse.success"), pair("Pushed %s player(s)", "%s joueur(s) poussé(s)"));
-
-        // the recorder, a client command
-        t.put(clientCommand("not_driving"), pair("Platformer movement is not on", "Les déplacements plateforme ne sont pas actifs"));
-        t.put(clientCommand("record.started"), pair("Recording platformer inputs…", "Enregistrement des entrées plateforme…"));
-        t.put(clientCommand("record.none"), pair("Nothing is being recorded or replayed", "Aucun enregistrement ni lecture en cours"));
-        t.put(clientCommand("record.saved"), pair("Saved %s steps to %s", "%s pas enregistrés dans %s"));
-        t.put(clientCommand("file_error"), pair("Could not use the recording %s: %s", "Impossible d'utiliser l'enregistrement %s : %s"));
-        t.put(clientCommand("replay.started"), pair("Replaying %s, %s steps", "Lecture de %s, %s pas"));
-        t.put(clientCommand("replay.identical"), pair("Replay of %s: identical to the recording", "Lecture de %s : identique à l'enregistrement"));
-        t.put(clientCommand("replay.diverged"), pair("Replay of %s: left the recording at step %s", "Lecture de %s : écart avec l'enregistrement au pas %s"));
-        t.put(clientCommand("cancelled"), pair("Stopped recording or replaying", "Enregistrement ou lecture arrêté"));
         return t;
     }
 
@@ -189,9 +175,5 @@ public final class PlatformerTranslations {
 
     private static String command(String path) {
         return "commands." + M + ".platformer." + path;
-    }
-
-    private static String clientCommand(String path) {
-        return "commands." + M + "_client.platformer." + path;
     }
 }

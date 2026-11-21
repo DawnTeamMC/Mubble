@@ -11,7 +11,6 @@ import fr.hugman.mubble.platformer.PlatformerLocalDriver;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import fr.hugman.mubble.client.keybind.PowerUpKeybindsHandler;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -34,7 +33,6 @@ public final class PlatformerClient implements ClientModInitializer {
         PlatformerClientNetworking.register();
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Mubble.id("platformer_animations"), new PlatformerAnimationLoader());
         HudElementRegistry.addLast(Mubble.id("platformer_debug"), PlatformerDebugHud::extractRenderState);
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> PlatformerRecorder.registerCommands(dispatcher));
         PowerUpKeybindsHandler.BEFORE_TRIGGER.register(PlatformerCamera::beforePowerUp);
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
             PlatformerDebugHud.tick(minecraft);

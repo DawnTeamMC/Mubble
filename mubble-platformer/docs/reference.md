@@ -11,7 +11,7 @@ The layer is a module of its own, `mubble-platformer` (mod id `mubble_platformer
 Movement is **resolved per player** from three things:
 
 - **Sources** — `{source_id, profile?, moves, priority, expiry?}`, stored on the player (`mubble:platformer_sources` attachment, kept on death) or given by worn items. A command, a minigame or a datapack adds and removes them.
-- **Unlocks** — the moves a player owns (`mubble:platformer_unlocks` attachment, kept on death), given by `/mubble platformer unlock`, by the `mubble:platformer_move` quest reward, or by code (`PlatformerUnlocks.unlock`).
+- **Unlocks** — the moves a player owns (`mubble:platformer_unlocks` attachment, kept on death), given by `/platformer unlock`, by the `mubble:platformer_move` quest reward, or by code (`PlatformerUnlocks.unlock`).
 - **The profile** — the numbers the moves run with, chosen by the source with the highest priority that names one (ties go to the source id sorting last).
 
 For each move, the modes of every source that names it combine as **deny > force > enable**:
@@ -283,7 +283,7 @@ Every platformer action has a key of its own (`PlatformerKeyMappings`, category 
 
 With [Controlify](https://modrinth.com/mod/controlify) installed, `PlatformerControlifyEntrypoint` registers a binding for every platformer action, through Controlify's API, in a bind context of its own (`mubble:platformer`, `PlatformerControllerLayout.CONTEXT`) which only applies while the layer drives and no screen is open. The buttons press the platformer keys (key emulation), so that the layer reads one set of keys whatever plays it; the stick is read analog. `platformer_power_up`, `platformer_inventory` and `platformer_auto_camera` act on their own, in a client tick listener. Controlify's own bindings and defaults are left as they are.
 
-While the layer drives, a binding of Controlify's on a button an platformer binding uses reads as unbound: it neither acts, nor presses its key, nor shows in the button guide. Controlify has no API for a mod to take buttons over for a while, so this one hook (`InputBindingImplMixin`) reaches into it, only while the platformer layout is in use: any screen, its controls menu and radial menu among them, sees every binding as it is.
+While the layer drives, a binding of Controlify's on a button a platformer binding uses reads as unbound: it neither acts, nor presses its key, nor shows in the button guide. Controlify has no API for a mod to take buttons over for a while, so this one hook (`InputBindingImplMixin`) reaches into it, only while the platformer layout is in use: any screen, its controls menu and radial menu among them, sees every binding as it is.
 
 **The button guide** of Controlify follows the moves. Every tick, the client plans the next tick on a copy of the state as if each button were pressed, and names the move it would start next to the glyph of the platformer binding, translated: *Jump*, then *Double Jump* on landing, *Long Jump* or *Backflip* while crouching, *Roll* on attack and use with crouch held, *Dive* during a ground pound, *Ground Pound* in the air, *Hold On* on crouch while climbing… The rules are data, `assets/controlify/contextual/guide/in_game.json`, reading the facts `mubble:platformer`, `mubble:platformer_orbiting`, `mubble:platformer_climbing`, `mubble:platformer_power_up` and `mubble:platformer/<button>/<move>` the client contributes.
 
@@ -363,25 +363,23 @@ All need permission level 2.
 
 | Command | |
 |---|---|
-| `/mubble platformer source add <players> <id> <definition>` | Adds or replaces a source, e.g. `{profile: "mubble:trial", moves: {"#mubble:all": "force"}, priority: 10, duration: 1200}` (`duration` in ticks, optional) |
-| `/mubble platformer source remove <players> <id>` | |
-| `/mubble platformer source list [<player>]` | |
-| `/mubble platformer unlock <players> <move or #tag>` / `lock` | |
-| `/mubble platformer profile <players> <profile> [deny\|force\|enable]` | A source `mubble:command/profile` with priority 1000, applying the mode to `#mubble:all` if given |
-| `/mubble platformer profile <players> clear` | Removes it |
-| `/mubble platformer inspect [<player>]` | Profile, state, sources, modes, owned moves, and the validator's counts with the reason of the last rejection |
-| `/mubble platformer gym [<pos>]` | Builds the movement gym |
-| `/mubble platformer impulse <players> <velocity>` | Pushes players the way knockback or a launcher would |
+| `/platformer source add <players> <id> <definition>` | Adds or replaces a source, e.g. `{profile: "mubble:trial", moves: {"#mubble:all": "force"}, priority: 10, duration: 1200}` (`duration` in ticks, optional) |
+| `/platformer source remove <players> <id>` | |
+| `/platformer source list [<player>]` | |
+| `/platformer unlock <players> <move or #tag>` / `lock` | |
+| `/platformer profile <players> <profile> [deny\|force\|enable]` | A source `mubble:command/profile` with priority 1000, applying the mode to `#mubble:all` if given |
+| `/platformer profile <players> clear` | Removes it |
 
-Client side, `/mubble_client platformer record` starts recording the steps of your player, `stop <name>` saves them to `mubble/platformer_recordings/<name>.json` in the game directory, `replay <name>` plays the recorded inputs back from where you stand and reports the first step that left the recording, and `cancel` stops either.
+## Development tools
 
-## The gym
+None of these ship with the mod.
 
-`/mubble platformer gym` builds nine 64 block lanes side by side, each with a sign: gaps of 2 to 8 blocks, walls and ledges of 2 to 6 blocks, a 10 block stair descent, a wall jump shaft, the same shaft in packed ice (slippery, no wall jump), slime (bounce), ice (slippery, keeps momentum) and 1 block steps (vault). Gold blocks mark take-off points.
+- **Recorder.** In the sandbox (`./gradlew :mubble-testmod:runClient`), `/mubble_client platformer record` starts recording the steps of your player, `stop <name>` saves them to `mubble/platformer_recordings/<name>.json` in the game directory, `replay <name>` plays the recorded inputs back from where you stand and reports the first step that left the recording, and `cancel` stops either. It plugs into the client through `LocalPlatformerDriver.INPUT_OVERRIDE` and `AFTER_STEP`.
+- **Gym.** `PlatformerGymGameTest` builds nine 64 block lanes side by side, each with a sign: gaps of 2 to 8 blocks, walls and ledges of 2 to 6 blocks, a 10 block stair descent, a wall jump shaft, the same shaft in packed ice (slippery, no wall jump), slime (bounce), ice (slippery, keeps momentum) and 1 block steps (vault). Gold blocks mark take-off points.
 
 ## Debug HUD
 
-Bound to the Platformer Debug HUD key, or on at start with `debug_hud`: profile, move with its sequence number and ticks, pose, the animation playing (or vanilla), speeds, slope, coyote and input buffers, jump chain, wall and ledge timers, sources, resolved modes, owned moves, where the hands pick, the camera (`vanilla`, `orbit`, `shoulder`, or `shoulder, facing the crosshair`) with its `aim` blend, and whether a recording or replay runs.
+Bound to the Platformer Debug HUD key, or on at start with `debug_hud`: profile, move with its sequence number and ticks, pose, the animation playing (or vanilla), speeds, slope, coyote and input buffers, jump chain, wall and ledge timers, sources, resolved modes, owned moves, where the hands pick, the camera (`vanilla`, `orbit`, `shoulder`, or `shoulder, facing the crosshair`) with its `aim` blend.
 
 ## Multiplayer
 

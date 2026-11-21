@@ -8,7 +8,7 @@ What had to be true for the platformer movement layer to work in multiplayer wit
 
 *Proven.* The tests drive a stand-in client through a real `Connection` (an `EmbeddedChannel`) against an actual survival `ServerPlayer` in the player list: every packet goes through vanilla's `handleMovePlayer`, its "moved too quickly" and "moved wrongly" checks, and `tickPlayer`'s floating kick.
 
-- `PlatformerLockstepGameTest.aLaunchAtThreeTimesTheRunSpeedIsNotPulledBack`: the server pushes the running player at 3 × 0.4 b/t (plus 0.5 up) with `/mubble platformer impulse`; the push reaches the client as vanilla's `ClientboundSetEntityMotionPacket`, the client flies at ≥ 1.2 b/t, and the server teleports nobody, rejects nothing and ends where the client ends.
+- `PlatformerLockstepGameTest.aLaunchAtThreeTimesTheRunSpeedIsNotPulledBack`: the server pushes the running player at 3 × 0.4 b/t (plus 0.5 up), during its own tick; the push reaches the client as vanilla's `ClientboundSetEntityMotionPacket`, the client flies at ≥ 1.2 b/t, and the server teleports nobody, rejects nothing and ends where the client ends.
 - `aFiveSecondLedgeHangIsNeitherPulledBackNorKicked`: with flight disallowed for that player, as on a dedicated server, the player hangs 6 seconds then climbs, with no teleport, rejection or kick.
 - `aClientFloatingWithoutTheLayerIsKicked` is the control: the same setting does kick a vanilla client hovering in the air, so the test above is not passing for want of a kick.
 - `aClientLyingAboutItsStepIsPulledBack`: a client reporting 1.5 blocks more than its input allows is sent back, and both sides agree again afterwards.
@@ -69,7 +69,7 @@ Read surgically from the 26.2 sources; these shaped every decision below.
 ## Risks
 
 - **High latency.** Corrections replay the steps the client still remembers, at most 64 (3.2 s); a client further behind than that takes the server's state as it is, which shows as a snap.
-- **Other movement mods.** A mod moving players in a way the simulation does not know (custom vehicles, grappling hooks, conveyor blocks) will look like an unexplained impulse and get steps rejected. The reason shows in `/mubble platformer inspect`; such cases need either a suspension rule or an impulse the server records.
+- **Other movement mods.** A mod moving players in a way the simulation does not know (custom vehicles, grappling hooks, conveyor blocks) will look like an unexplained impulse and get steps rejected. The reason is logged at debug level; such cases need either a suspension rule or an impulse the server records.
 - **Other renderers.** Mods replacing the player renderer or animating it (emote mods, Figura) may fight over `setupAnim` and `setupRotations`.
 - **Fabric networking.** The payload reordering hooks `ServerboundCustomPayloadPacket.handle`; a change in how Fabric dispatches payloads would break the ordering — the lockstep tests would catch it.
 - **Controlify's API** is pinned to 3.5.3 for 26.2; a breaking update would only disable the controller bindings, the keyboard path does not depend on it.
