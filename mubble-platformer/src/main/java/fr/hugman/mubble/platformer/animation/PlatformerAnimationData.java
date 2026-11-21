@@ -19,7 +19,7 @@ import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
 /**
- * An platformer animation as authored, read from {@code assets/<namespace>/animations/platformer/<move>.json}.
+ * A platformer animation as authored, read from {@code assets/<namespace>/animations/platformer/<move>.json}.
  * The client turns it into vanilla keyframe animations; this side of it only reads and checks the
  * file, so that the files can be checked without a client.
  * <p>

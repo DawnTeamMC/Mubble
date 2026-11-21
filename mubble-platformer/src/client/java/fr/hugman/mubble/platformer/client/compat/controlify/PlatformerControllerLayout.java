@@ -24,7 +24,7 @@ import net.minecraft.resources.Identifier;
  * {@code east} is A on a Switch controller, B on an Xbox one.
  * <p>
  * Controlify's own bindings keep their buttons and their defaults. While the layout is in use, the
- * ones on a button an platformer binding uses give way, see {@link #yields}: Controlify has no API to let a
+ * ones on a button a platformer binding uses give way, see {@link #yields}: Controlify has no API to let a
  * mod's bindings take a button over for a while, so this is the one place reaching into it.
  */
 @Environment(EnvType.CLIENT)
@@ -46,7 +46,7 @@ public final class PlatformerControllerLayout {
 
     /**
      * Whether the binding {@code id} of a controller gives way to the platformer layout right now: the
-     * layout is in use, the binding is not one of its own, and an platformer binding uses its input. It
+     * layout is in use, the binding is not one of its own, and a platformer binding uses its input. It
      * then reads as unbound, which keeps it from acting, from pressing its key and from showing in the
      * button guide. Any screen, the controls menu and the radial menu among them, sees it as it is.
      */

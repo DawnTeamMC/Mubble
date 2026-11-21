@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * Every player gets a track following its move: its own client reads the predicted state, everyone
  * else reads the move synced with the entity. The limbs are animated by the vanilla keyframe API in
  * {@code setupAnim}, the whole body by a rotation of the pose stack in the renderer, the way vanilla
- * turns a swimming or gliding player. Outside an platformer move the render state carries
+ * turns a swimming or gliding player. Outside a platformer move the render state carries
  * {@link PlatformerRenderData#NONE} and nothing here touches the model.
  */
 @Environment(EnvType.CLIENT)

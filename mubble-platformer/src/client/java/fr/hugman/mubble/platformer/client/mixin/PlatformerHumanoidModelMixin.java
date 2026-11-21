@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Plays the platformer animation of a player on its model, and on the armor models posed from the same
- * render state, once vanilla posed them. Without an platformer animation in the render state, nothing
+ * render state, once vanilla posed them. Without a platformer animation in the render state, nothing
  * happens.
  */
 @Mixin(HumanoidModel.class)

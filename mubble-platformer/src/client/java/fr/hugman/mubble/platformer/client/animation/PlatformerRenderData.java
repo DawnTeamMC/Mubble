@@ -22,7 +22,7 @@ public record PlatformerRenderData(@Nullable PlatformerAnimation animation, Anim
                                @Nullable PlatformerAnimation previous, AnimationState previousState, float weight, float turn) {
     public static final PlatformerRenderData NONE = new PlatformerRenderData(null, new AnimationState(), null, new AnimationState(), 1.0F, 0.0F);
 
-    /** Whether the model is in an platformer animation, or easing out of one. */
+    /** Whether the model is in a platformer animation, or easing out of one. */
     public boolean isPlaying() {
         return this.animation != null || this.blending() && this.previous != null;
     }

@@ -43,7 +43,7 @@ public final class PlatformerHands {
     }
 
     /**
-     * Called for every click of an platformer attack or use vanilla is about to act on: whether it goes to
+     * Called for every click of a platformer attack or use vanilla is about to act on: whether it goes to
      * the moves instead, in which case it becomes an action press.
      */
     public static boolean takeForMoves(Minecraft minecraft, KeyMapping key) {
