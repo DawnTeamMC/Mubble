@@ -5,11 +5,10 @@ import fr.hugman.mubble.platformer.cue.CueShape;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 
 /**
- * Builds the cues of the shipped profiles, from vanilla sounds and particles only.
+ * Builds the cues of the shipped profiles: the platformer sounds, vanilla particles.
  */
 public final class CueBuilder {
     private Optional<Holder<SoundEvent>> sound = Optional.empty();
@@ -27,13 +26,6 @@ public final class CueBuilder {
 
     public static CueBuilder cue() {
         return new CueBuilder();
-    }
-
-    public CueBuilder sound(SoundEvent sound, float volume, float pitch) {
-        this.sound = Optional.of(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound));
-        this.volume = volume;
-        this.pitch = pitch;
-        return this;
     }
 
     public CueBuilder sound(Holder<SoundEvent> sound, float volume, float pitch) {

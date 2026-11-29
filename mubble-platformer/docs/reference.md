@@ -56,7 +56,7 @@ Profiles are a dynamic registry, `mubble:platformer_profile`, read from `data/<n
 | Profile | Use | Differences |
 |---|---|---|
 | `mubble:overworld` | Survival with Mario Boots | run 0.34 b/t, jumps at 0.9×, safety ceiling 2 b/t, full interaction, costs food, fall damage with 3 extra safe blocks |
-| `mubble:trial` | Minigames, parkour, the gym | run 0.40 b/t, full jumps, safety ceiling 4 b/t, combat only, free, no fall damage |
+| `mubble:trial` | Minigames, parkour | run 0.40 b/t, full jumps, safety ceiling 4 b/t, combat only, free, no fall damage |
 
 A data pack reload (`/reload`) re-reads every profile file and sends the new values to every client: players keep moving with the new numbers without rejoining.
 
@@ -87,7 +87,7 @@ A data pack reload (`/reload`) re-reads every profile file and sends the new val
       "exhaustion": 0.05,                   // food exhaustion each time the move starts
       "hands_busy": false,                  // optional, overrides the move's default
       "animation": "mubble:jump",           // optional, defaults to the id of the move
-      "cues": { "start": { "sound": "minecraft:entity.breeze.jump", "volume": 0.35, "pitch": 1.6,
+      "cues": { "start": { "sound": "mubble:platformer.jump", "volume": 0.35, "pitch": 1.6,
                            "particle": { "type": "minecraft:poof" }, "surface": true, "count": 5 } },
       "params": { "height": 2.2, "ticks_to_apex": 7, "variable": 1, "air_control": 1, "cancel_window_ticks": 3 }
     }
@@ -112,7 +112,7 @@ Speeds are in blocks per tick, durations in ticks unless the name says `_ms`, he
 
 **Fall damage.** While the profile is active, suspended or not, `fall_damage.safe_distance_bonus` is added to `minecraft:safe_fall_distance` and `fall_damage.multiplier` scales `minecraft:fall_damage_multiplier`, through the same transient modifier as the [attributes](#attributes) of the layer. Vanilla hurts a falling player as usual, reading them, so that the fall distance, the statistics and what the landing does to the block underneath stay vanilla's. A ground pound landing, a dive and a roll out of a landing negate the fall whatever these say (`PlatformerState.negateFallDamage`): the step resets the fall distance, as vanilla does on a ladder or in water, right before the move that lands. On the server, that is the validated step, ahead of the vanilla move packet that follows it.
 
-**Cues** (sound, particles and rumble) are data: per move, `start`, `tick`, `land` and `boost` cues with `sound`, `volume`, `pitch`, `particle`, `surface` (particles of the block underfoot), `shape` (`burst`, `ring`, `trail`), `count`, `count_per_speed`, `spread`, `speed`, `interval` (ticks, for `tick` cues), and `rumble`: `{"strong": 0–1, "weak": 0–1, "ticks": n, "scale_with_speed": bool}`, the two motors of the controller, felt only by the player making the move, only on a controller (through Controlify). Other players' clients play the sounds and particles too. The shipped moves rumble lightly: a tap for jumps, a thud for impacts.
+**Cues** (sound, particles and rumble) are data: per move, `start`, `tick`, `land` and `boost` cues with `sound`, `volume`, `pitch`, `particle`, `surface` (particles of the block underfoot), `shape` (`burst`, `ring`, `trail`), `count`, `count_per_speed`, `spread`, `speed`, `interval` (ticks, for `tick` cues), and `rumble`: `{"strong": 0–1, "weak": 0–1, "ticks": n, "scale_with_speed": bool}`, the two motors of the controller, felt only by the player making the move, only on a controller (through Controlify). Other players' clients play the sounds and particles too. The shipped moves rumble lightly: a tap for jumps, a thud for impacts. Their sounds are the `mubble:platformer.*` sound events, which have no files yet: until they do, they stand for vanilla's `intentionally_empty`, and a resource pack can give them some.
 
 ## Moves
 

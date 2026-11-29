@@ -11,6 +11,7 @@ import fr.hugman.mubble.platformer.registries.PlatformerBuiltInRegistries;
 import fr.hugman.mubble.platformer.reward.PlatformerRewardTypes;
 import fr.hugman.mubble.platformer.server.PlatformerServerNetworking;
 import fr.hugman.mubble.platformer.server.commands.PlatformerCommand;
+import fr.hugman.mubble.platformer.sounds.PlatformerSounds;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.resource.v1.DataResourceLoader;
@@ -32,6 +33,7 @@ public class MubblePlatformer implements ModInitializer {
         Reflection.initialize(PlatformerAttachments.class);
         Reflection.initialize(PlatformerRewardTypes.class);
         Reflection.initialize(PlatformerItems.class);
+        Reflection.initialize(PlatformerSounds.class);
         PlatformerItems.registerCreativeTabs();
 
         PlatformerBuiltInRegistries.register();

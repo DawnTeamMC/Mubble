@@ -16,6 +16,7 @@ public class PlatformerDataGenerator implements DataGeneratorEntrypoint {
 		pack.addProvider((output, registries) -> new PlatformerLangProvider(output, PlatformerTranslations.ENGLISH, "en_us", registries));
 		pack.addProvider((output, registries) -> new PlatformerLangProvider(output, PlatformerTranslations.FRENCH, "fr_fr", registries));
 		pack.addProvider(PlatformerControlifyProvider::new);
+		pack.addProvider(PlatformerSoundsProvider::new);
 
 		// Data Pack
 		pack.addProvider(PlatformerBlockTagsProvider::new);
