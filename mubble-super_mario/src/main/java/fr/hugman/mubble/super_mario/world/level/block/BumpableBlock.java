@@ -207,6 +207,12 @@ public class BumpableBlock extends BaseEntityBlock implements HittableBlock {
         });
     }
 
+    /** Bumps as if hit from below, but what it holds comes out of its top, where the pounder stands. */
+    @Override
+    public void onPounded(Level level, BlockState state, BlockPos pos, Entity entity) {
+        this.onHit(level, state, entity, new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.DOWN, pos, false));
+    }
+
     @Override
     public void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
         this.onHit(level, state, projectile, hit);

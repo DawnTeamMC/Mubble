@@ -1,0 +1,130 @@
+---
+title: Moves
+---
+
+The same button does different things depending on what the player is doing: *Jump* jumps, double jumps, backflips or kicks off a wall. *Action* means *Attack* or *Use Item*, and the *stick* is the left stick or the movement keys. The player moves relative to the camera.
+
+## Summary
+
+| Move | How to perform it |
+|---|---|
+| Run | Move at full tilt |
+| Crouch | Hold *Crouch* on the ground |
+| Skid | Reverse direction while running |
+| Roll | Hold *Crouch* and press *Action* on the ground |
+| Slide | Hold *Crouch* while running down a slope |
+| Vault | Run into a one-block step |
+| Jump, double jump, triple jump | Press *Jump*, then again right after each landing |
+| Backflip | Hold *Crouch* and press *Jump* while standing |
+| Long jump | Hold *Crouch* and press *Jump* while running |
+| Side somersault | Press *Jump* during a skid |
+| Roll jump | Press *Jump* during a roll |
+| Ground pound | Press *Crouch* in the air |
+| Ground pound jump | Press *Jump* right after a ground pound lands |
+| Ground pound roll | Keep *Crouch* held through a ground pound and press *Action* as it lands |
+| Dive | Press *Action* during a ground pound |
+| Spin | Press *Spin*, or quickly turn the stick all the way around |
+| Wall slide, wall jump | Fall along a wall while moving toward it, then press *Jump* |
+| Ledge grab | Fall past the edge of a block while facing it |
+| Swim, swim dash | See [Swimming]($platformer_movement/swimming_and_climbing#swimming) |
+| Climb | See [Climbing]($platformer_movement/swimming_and_climbing#climbing) |
+
+## On the ground
+
+### Walking and running
+
+A slight tilt of the stick walks; a full tilt runs, reaching the running speed in 0.4 seconds, or right away with *Sprint* held. Speed above the running speed, from a roll, a long jump or a slope, fades slowly, so momentum carries from one move to the next.
+
+### Crouching
+
+As in vanilla. Crouching while running slides to a stop first, and *Jump* during that slide is a [long jump](#long-jump).
+
+### Skid
+
+Reversing direction while running skids to a stop. *Jump* during the skid is a [side somersault](#side-somersault).
+
+### Roll
+
+*Crouch* and *Action* on the ground roll forward, for as long as *Crouch* is held. A roll barely slows down, speeds up downhill and climbs one-block steps.
+
+- *Action* again boosts it, up to 3 times.
+- *Jump* is a [roll jump](#roll-jump).
+- *Crouch* and *Action* right before landing roll straight out of the fall.
+
+### Slide
+
+Holding *Crouch* while running down a slope slides, gaining speed as long as the ground goes down.
+
+### Vault
+
+Running into an obstacle up to one block high, or pushing the stick into it, vaults over it without losing speed.
+
+## Jumps
+
+### Jump, double jump and triple jump {#jump}
+
+Jumping again right after landing, while moving, is a **double jump**, and once more a **triple jump**, a forward flip. Each one goes higher. The triple jump needs some speed, or the chain starts over.
+
+### Backflip
+
+*Crouch* and *Jump* while standing: the highest jump, drifting slightly backward.
+
+### Long jump
+
+*Crouch* and *Jump* while running: a low, far jump, body flat.
+
+### Side somersault
+
+*Jump* during a [skid](#skid): a high flip toward the new direction.
+
+### Roll jump
+
+*Jump* during a [roll](#roll): a low, long arc that keeps the speed of the roll.
+
+### Heights
+
+| Jump | Overworld | Trial | Lower when *Jump* is released early |
+|---|---|---|---|
+| Jump | 2 blocks | 2.2 blocks | Yes |
+| Double jump | 2.9 blocks | 3.2 blocks | Yes |
+| Triple jump | 4.1 blocks | 4.6 blocks | No |
+| Backflip | 4.7 blocks | 5.2 blocks | No |
+| Long jump | 1.4 blocks | 1.6 blocks | No |
+| Side somersault | 4.1 blocks | 4.6 blocks | No |
+| Ground pound jump | 4.5 blocks | 5 blocks | No |
+| Roll jump | 1.3 blocks | 1.4 blocks | Yes |
+| Wall jump | 2 blocks | 2.2 blocks | Yes |
+| Spin jump | 2.7 blocks | 3 blocks | Yes |
+
+A vanilla jump is 1.25 blocks high.
+
+## In the air
+
+### Ground pound
+
+*Crouch* in the air hangs for a moment, then drops straight down and pounds the blocks underneath (see [Blocks]($platformer_movement/items_and_blocks#blocks)). Right after the landing:
+
+- *Jump* is a **ground pound jump**, very high and straight up.
+- *Action*, with *Crouch* still held, is a **ground pound roll**, faster than a roll from standing.
+
+### Dive and rollout {#dive}
+
+*Action* during a ground pound dives forward instead, body flat, once per jump. The dive lands into a **rollout**, which *Jump* gets up from right away. A dive into water carries on as a [swim dash]($platformer_movement/swimming_and_climbing#swimming).
+
+### Spin
+
+*Spin*, or a quick full turn of the stick, spins. In the air, the player rises slightly and falls slowly for a moment, once per jump. On the ground, it is a **spin jump**.
+
+## Walls and ledges
+
+### Wall slide and wall jump
+
+Falling along a wall while moving toward it slides down it, and *Jump* kicks off it, up and away. Two facing walls can be climbed by jumping from one to the other. Ice is too slippery to slide down.
+
+### Ledge grab
+
+Falling past the edge of a block while facing it grabs the edge. *Jump* climbs up, *Crouch* lets go, and the stick moves along it. Leaves cannot be grabbed.
+
+## Timing
+
+Inputs can be slightly early or late: *Jump* still works for a moment after walking off an edge, a press just before landing waits until it can act, and a jump that clips the corner of a ceiling slides past it.

@@ -1,0 +1,28 @@
+---
+title: Items and blocks
+---
+
+## Attacking and using items
+
+*Attack* and *Use Item* work as in vanilla, except when they perform a [move]($platformer_movement/moves): with *Crouch* held (a roll), during a ground pound (a dive) and during a roll (a boost).
+
+The hands are busy, and cannot attack or use items, during the triple jump, backflip, side somersault, ground pound, dive, rollout, roll, wall slide, ledge grab and swim dash.
+
+Using an item slows the player down as in vanilla, and stops them from running.
+
+### Aiming with the orbit camera
+
+With the [orbit camera]($platformer_movement/camera), the hands aim where the player faces, at the nearest entity in reach, and never at blocks. Bows, crossbows, tridents and power-ups that shoot aim [over the shoulder]($platformer_movement/camera#aiming-over-the-shoulder) instead.
+
+> [!TIP]
+> To mine, build or use blocks, switch to the first-person view, which plays like vanilla.
+
+## Blocks
+
+| Block | Effect |
+|---|---|
+| ? Block, Brick Block and other Super Mario blocks that react to hits | Hit by a jump from below and by a ground pound from above. A pounded ? Block releases its contents out of its top; a pounded Brick Block breaks, and the player drops through |
+| Slime block, beds | Bounce the player back up, higher out of a ground pound. Holding *Crouch* lands normally, as sneaking does |
+| Ice and other slippery blocks | The player slides, and cannot wall slide or wall jump against them |
+| Leaves | Their edges cannot be grabbed |
+| Honey block | Jumps are lower, as in vanilla |

@@ -1,7 +1,9 @@
 package fr.hugman.mubble.test.unit;
 
+import fr.hugman.mubble.platformer.registries.PlatformerBuiltInRegistries;
 import fr.hugman.mubble.Mubble;
 import fr.hugman.mubble.core.registries.MubbleBuiltInRegistries;
+import fr.hugman.mubble.platformer.references.PlatformerMoveIds;
 import fr.hugman.mubble.references.MubbleConsumeEffectTypeKeys;
 import fr.hugman.mubble.references.MubbleEntityTypeKeys;
 import fr.hugman.mubble.references.PowerUpActionTypesKeys;
@@ -88,6 +90,12 @@ public class ContentRegistrationTest {
     @DisplayName("every declared consume effect type key is registered")
     void consumeEffectTypeKeysAreRegistered() {
         assertKeysAreRegistered(MubbleConsumeEffectTypeKeys.class, BuiltInRegistries.CONSUME_EFFECT_TYPE, Mubble.MOD_ID);
+    }
+
+    @Test
+    @DisplayName("every declared platformer move key is registered")
+    void platformerMoveKeysAreRegistered() {
+        assertKeysAreRegistered(PlatformerMoveIds.class, PlatformerBuiltInRegistries.PLATFORMER_MOVE, Mubble.MOD_ID);
     }
 
     @Test

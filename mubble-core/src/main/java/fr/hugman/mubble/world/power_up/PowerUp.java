@@ -59,6 +59,10 @@ public record PowerUp(
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<PowerUp>> STREAM_CODEC = ByteBufCodecs.holder(MubbleRegistries.POWER_UP, DIRECT_STREAM_CODEC);
     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<Holder<PowerUp>>> OPTIONAL_STREAM_CODEC = ByteBufCodecs.optional(STREAM_CODEC);
 
+    public boolean aims() {
+        return this.action.map(action -> action.value().aims()).orElse(false);
+    }
+
     /**
      * @return whether the power-up can be triggered with the "power-up trigger" key.
      */

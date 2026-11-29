@@ -1,7 +1,9 @@
 package fr.hugman.mubble.test.unit;
 
+import fr.hugman.mubble.platformer.registries.PlatformerBuiltInRegistries;
 import fr.hugman.mubble.Mubble;
 import fr.hugman.mubble.core.registries.MubbleBuiltInRegistries;
+import fr.hugman.mubble.platformer.references.PlatformerMoveIds;
 import fr.hugman.mubble.references.MubbleConsumeEffectTypeKeys;
 import fr.hugman.mubble.references.MubbleEntityTypeKeys;
 import fr.hugman.mubble.references.PowerUpActionTypesKeys;
@@ -79,6 +81,12 @@ public class ReferencesCoverageTest {
     @DisplayName("every registered consume effect type is declared")
     void consumeEffectTypesAreDeclared() {
         assertEveryEntryIsDeclared(BuiltInRegistries.CONSUME_EFFECT_TYPE, Mubble.MOD_ID, MubbleConsumeEffectTypeKeys.class);
+    }
+
+    @Test
+    @DisplayName("every registered platformer move is declared")
+    void platformerMovesAreDeclared() {
+        assertEveryEntryIsDeclared(PlatformerBuiltInRegistries.PLATFORMER_MOVE, Mubble.MOD_ID, PlatformerMoveIds.class);
     }
 
     private static void assertEveryEntryIsDeclared(Registry<?> registry, String namespace, Class<?> holder) {

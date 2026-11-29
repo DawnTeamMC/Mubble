@@ -1,0 +1,48 @@
+---
+title: Controls
+---
+
+Platformer movement has its own controls, under *Platformer Movement* in Options → Controls → Key Binds. They default to the vanilla keys without conflicting with them: while platformer movement is on, the vanilla movement, *Jump*, *Sneak*, *Sprint*, *Attack* and *Use Item* controls step aside for them.
+
+## Keyboard and mouse
+
+| Control | Default | Use |
+|---|---|---|
+| Move Forward, Backward, Left, Right | W, S, A, D | Move, relative to the camera |
+| Jump | Space | Every [jump]($platformer_movement/moves#jumps) |
+| Jump (second key) | Not bound | A second *Jump*, for controllers |
+| Crouch, Ground Pound | Left Shift | Crouch, or [ground pound]($platformer_movement/moves#ground-pound) in the air |
+| Sprint | Left Control | Reach the running speed right away, swim faster |
+| Attack · Roll, Dive in a combo | Left Button | Attack, [roll]($platformer_movement/moves#roll) or [dive]($platformer_movement/moves#dive) |
+| Use Item · Roll, Dive in a combo | Right Button | Use the held item, roll or dive |
+| Spin | B | [Spin]($platformer_movement/moves#spin) |
+| Recenter Camera | Not bound | Swing the [camera]($platformer_movement/camera) behind the player |
+| Platformer Debug HUD | Not bound | Show technical details about the movement |
+
+## Controllers
+
+With the [Controlify](https://modrinth.com/mod/controlify) mod, the platformer controls have controller bindings of their own, under *Platformer Movement* in Controlify's controls. They only work while platformer movement is on and no menu is open; meanwhile, Controlify's bindings on the same buttons pause.
+
+| Control | Xbox | PlayStation | Switch |
+|---|---|---|---|
+| Move | Left stick | Left stick | Left stick |
+| Jump | A | Cross | B |
+| Jump (second key) | B | Circle | A |
+| Crouch, Ground Pound | RT | R2 | ZR |
+| Attack · Roll, Dive in a combo | X | Square | Y |
+| Use Item · Roll, Dive in a combo | Y | Triangle | X |
+| Sprint | Left stick press | L3 | Left stick press |
+| Recenter Camera | Right stick press | R3 | Right stick press |
+| Trigger Power-Up (platformer layout) | LT | L2 | ZL |
+| Inventory (platformer layout) | D-pad up | D-pad up | D-pad up |
+| Spin, Toggle Camera Follow, Platformer Debug HUD | Not bound | Not bound | Not bound |
+
+- The left stick is analog: a slight tilt walks, a full tilt runs. A quick full turn of it spins.
+- *Trigger Power-Up* and *Inventory* move, since the platformer layout takes their buttons.
+- *Toggle Camera Follow* turns the [camera following]($platformer_movement/camera#following-the-player) on or off, and can be put in Controlify's radial menu.
+
+The button guide shows what each button would do at that moment, such as *Double Jump* right after landing or *Dive* during a ground pound.
+
+### Rumble
+
+Moves rumble the controller lightly, for the player making them only. Controlify's rumble settings scale it.

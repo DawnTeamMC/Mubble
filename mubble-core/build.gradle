@@ -17,3 +17,9 @@ loom {
         }
     }
 }
+dependencies {
+    // optional: controller bindings for the keys of Mubble
+    clientCompileOnly 'dev.isxander:controlify:3.5.3+mc26.2:fabric@jar'
+    // optional: opens the settings of Mubble
+    clientCompileOnly 'com.terraformersmc:modmenu:20.0.3'
+}

@@ -1,0 +1,54 @@
+---
+title: Camera
+---
+
+The third-person view from behind becomes an **orbit camera**: the mouse or the right stick turns it freely around the player, who moves relative to it. The first-person and front views stay vanilla.
+
+## Orbit camera
+
+- The camera turns all the way around the player, and up or down to 80°.
+- The player faces where they move.
+- The field of view widens slightly with speed.
+- *Recenter Camera* swings the camera behind the player, level with the horizon.
+
+The hands do not aim with the camera, see [Aiming with the orbit camera]($platformer_movement/items_and_blocks#aiming-with-the-orbit-camera).
+
+## Aiming over the shoulder
+
+Holding a bow, a crossbow or a trident, or having a power-up that shoots, such as the Fire Flower, moves the camera over the right shoulder, with a crosshair:
+
+- Using the weapon turns the player to face the crosshair, and they walk sideways rather than turning around until a moment after.
+- Arrows, bolts, tridents and fireballs fly toward the crosshair.
+- The camera turns as fast as in first person and does not follow the player on its own.
+
+## Framing
+
+The camera leaves the player some room rather than keeping them in the middle: a step aside or a jump leaves it still, and it catches up once the player keeps moving, or when the camera turns. It rises and sinks with the ground, not with jumps. The *Camera Margin* setting scales the room, and 0% keeps the player in the middle.
+
+## Following the player
+
+The camera can swing around behind the player on its own, so slowly that it is hardly noticeable: barely while running, more readily while rolling or diving, never when running toward it, and not for a few seconds after the player turns it by hand. It is set apart for the keyboard and mouse, off by default, and for controllers, on by default.
+
+## Walls
+
+Blocks between the camera and the player do not move it: the player shows through them as a light gray silhouette. The camera only moves in when it runs into blocks itself, such as when the player backs into a wall.
+
+## Settings
+
+The settings are in the *Platformer Movement* section of the Mubble settings screen, opened from [Mod Menu](https://modrinth.com/mod/modmenu).
+
+| Setting | Default | Range | Description |
+|---|---|---|---|
+| Orbit Camera | On | | Off keeps the vanilla third-person view |
+| Camera Distance | 125% | 25 to 400% | Distance behind the player, as a share of the vanilla third-person distance (4 blocks) |
+| Camera Follows (Keyboard) | Off | | [Following](#following-the-player) on the keyboard and mouse |
+| Camera Follows (Controller) | On | | Following on a controller |
+| Camera Follow Speed | 90°/s | 30 to 360°/s | The quickest the camera follows |
+| Camera Margin | 100% | 0 to 200% | Room left around the player, see [Framing](#framing) |
+| Camera Sensitivity | 100% | 10 to 300% | How fast the mouse and the right stick turn the camera |
+| Speed Field of View | 8% | 0 to 30% | How much wider the view gets at full speed |
+| Show Player Through Walls | On | | The silhouette behind blocks |
+| Profile Camera Hints | On | | Lets [profiles]($platformer_movement/overview#profiles) scale the distance and the field of view |
+| Debug HUD on Start | Off | | Shows the platformer debug HUD when the game starts |
+
+They are saved in `config/mubble-platformer-client.json`, which also has `camera_height` (0.3 blocks above the eyes), `recenter_speed` (540°/s), `min_pitch` and `max_pitch` (-80° and 80°).

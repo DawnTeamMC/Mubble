@@ -1,0 +1,260 @@
+package fr.hugman.mubble.platformer.sim;
+
+import fr.hugman.mubble.platformer.registries.PlatformerBuiltInRegistries;
+import fr.hugman.mubble.platformer.move.PlatformerMove;
+import fr.hugman.mubble.platformer.move.PlatformerMoves;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Pose;
+
+/**
+ * Everything the simulation remembers from one tick to the next. Two equal states fed the same
+ * frame in the same world end up equal, and {@link #write} covers every field, so that comparing
+ * encodings tells whether two states agree.
+ */
+public final class PlatformerState {
+    public static final int MAX_SLOPE_WINDOW = 10;
+    /** Half a second: a quick turn of the stick spins, the slow sweeps of steering never do. */
+    public static final int SPIN_GESTURE_TICKS = 10;
+    private static final Pose[] POSES = Pose.values();
+
+    public static final StreamCodec<ByteBuf, PlatformerState> STREAM_CODEC = StreamCodec.of(
+            (buf, state) -> state.write(new FriendlyByteBuf(buf)),
+            buf -> PlatformerState.read(new FriendlyByteBuf(buf))
+    );
+
+    public PlatformerMove move = PlatformerMoves.FALL;
+    public int moveTicks;
+    /** So that entering the same move twice still reads as a new start. */
+    public int moveSeq;
+
+    public double vx;
+    public double vy;
+    public double vz;
+    public float facing;
+    public boolean grounded;
+    public Pose pose = Pose.STANDING;
+    public int airTicks;
+    public double arcGravity;
+
+    public boolean jumpHeld;
+    public boolean crouchHeld;
+    public boolean actionHeld;
+    public int jumpBufferMs;
+    public int actionBufferMs;
+    /** Already cut, or no longer cuttable, during this airtime. */
+    public boolean jumpCut;
+
+    public int coyote;
+    public int chainIndex;
+    public int chainWindow;
+    public int wallLeniency;
+    public double wallNormalX;
+    public double wallNormalZ;
+    public int controlLock;
+    public int ledgeRegrab;
+
+    public boolean divedThisAir;
+    public boolean spunThisAir;
+
+    public int rollBoosts;
+    public int rollBoostCooldown;
+    /** As the 2D data value of a direction, or -1. */
+    public int ledgeFace = -1;
+    public double ledgeY;
+    /** A ledge climb, a vault. */
+    public double anchorX;
+    public double anchorY;
+    public double anchorZ;
+    /** Relative to the view, while tilted far enough to count. */
+    public float stickAngle;
+    public boolean stickTracked;
+    /** A ring buffer. */
+    public final float[] spinTurns = new float[SPIN_GESTURE_TICKS];
+    public int spinIndex;
+
+    // ring buffer of grounded height changes and horizontal distances
+    public final double[] slopeDy = new double[MAX_SLOPE_WINDOW];
+    public final double[] slopeDxz = new double[MAX_SLOPE_WINDOW];
+    public int slopeIndex;
+
+    public double lastLandingSpeed;
+    public boolean negateFallDamage;
+
+    /** For cues, animations, exhaustion and statistics. Not part of the encoding. */
+    public final transient List<MoveEvent> events = new ArrayList<>();
+
+    public double horizontalSpeed() {
+        return Math.sqrt(this.vx * this.vx + this.vz * this.vz);
+    }
+
+    public double slope() {
+        double dy = 0.0D;
+        double dxz = 0.0D;
+        for (int i = 0; i < MAX_SLOPE_WINDOW; i++) {
+            dy += this.slopeDy[i];
+            dxz += this.slopeDxz[i];
+        }
+        return dxz < 1.0E-4D ? 0.0D : dy / dxz;
+    }
+
+    public void recordSlope(double dy, double dxz, int window) {
+        int size = Math.max(1, Math.min(window, MAX_SLOPE_WINDOW));
+        this.slopeIndex = (this.slopeIndex + 1) % size;
+        this.slopeDy[this.slopeIndex] = dy;
+        this.slopeDxz[this.slopeIndex] = dxz;
+        // shrinking the window leaves stale samples behind it
+        for (int i = size; i < MAX_SLOPE_WINDOW; i++) {
+            this.slopeDy[i] = 0.0D;
+            this.slopeDxz[i] = 0.0D;
+        }
+    }
+
+    public void clearSlope() {
+        Arrays.fill(this.slopeDy, 0.0D);
+        Arrays.fill(this.slopeDxz, 0.0D);
+        this.slopeIndex = 0;
+    }
+
+    public void write(FriendlyByteBuf buf) {
+        buf.writeVarInt(PlatformerBuiltInRegistries.PLATFORMER_MOVE.getId(this.move));
+        buf.writeVarInt(this.moveTicks);
+        buf.writeVarInt(this.moveSeq);
+        buf.writeDouble(this.vx);
+        buf.writeDouble(this.vy);
+        buf.writeDouble(this.vz);
+        buf.writeFloat(this.facing);
+        buf.writeBoolean(this.grounded);
+        buf.writeEnum(this.pose);
+        buf.writeVarInt(this.airTicks);
+        buf.writeDouble(this.arcGravity);
+        buf.writeBoolean(this.jumpHeld);
+        buf.writeBoolean(this.crouchHeld);
+        buf.writeBoolean(this.actionHeld);
+        buf.writeVarInt(this.jumpBufferMs);
+        buf.writeVarInt(this.actionBufferMs);
+        buf.writeBoolean(this.jumpCut);
+        buf.writeVarInt(this.coyote);
+        buf.writeVarInt(this.chainIndex);
+        buf.writeVarInt(this.chainWindow);
+        buf.writeVarInt(this.wallLeniency);
+        buf.writeDouble(this.wallNormalX);
+        buf.writeDouble(this.wallNormalZ);
+        buf.writeVarInt(this.controlLock);
+        buf.writeVarInt(this.ledgeRegrab);
+        buf.writeBoolean(this.divedThisAir);
+        buf.writeBoolean(this.spunThisAir);
+        buf.writeVarInt(this.rollBoosts);
+        buf.writeVarInt(this.rollBoostCooldown);
+        buf.writeVarInt(this.ledgeFace + 1);
+        buf.writeDouble(this.ledgeY);
+        buf.writeDouble(this.anchorX);
+        buf.writeDouble(this.anchorY);
+        buf.writeDouble(this.anchorZ);
+        buf.writeFloat(this.stickAngle);
+        buf.writeBoolean(this.stickTracked);
+        for (float turn : this.spinTurns) {
+            buf.writeFloat(turn);
+        }
+        buf.writeVarInt(this.spinIndex);
+        for (int i = 0; i < MAX_SLOPE_WINDOW; i++) {
+            buf.writeDouble(this.slopeDy[i]);
+            buf.writeDouble(this.slopeDxz[i]);
+        }
+        buf.writeVarInt(this.slopeIndex);
+        buf.writeDouble(this.lastLandingSpeed);
+        buf.writeBoolean(this.negateFallDamage);
+    }
+
+    /** Keeps what indexes an array in range: a state can come off the wire. */
+    public static PlatformerState read(FriendlyByteBuf buf) {
+        var state = new PlatformerState();
+        var move = PlatformerBuiltInRegistries.PLATFORMER_MOVE.byId(buf.readVarInt());
+        state.move = move == null ? PlatformerMoves.FALL : move;
+        state.moveTicks = buf.readVarInt();
+        state.moveSeq = buf.readVarInt();
+        state.vx = buf.readDouble();
+        state.vy = buf.readDouble();
+        state.vz = buf.readDouble();
+        state.facing = buf.readFloat();
+        state.grounded = buf.readBoolean();
+        state.pose = POSES[Mth.clamp(buf.readVarInt(), 0, POSES.length - 1)];
+        state.airTicks = buf.readVarInt();
+        state.arcGravity = buf.readDouble();
+        state.jumpHeld = buf.readBoolean();
+        state.crouchHeld = buf.readBoolean();
+        state.actionHeld = buf.readBoolean();
+        state.jumpBufferMs = buf.readVarInt();
+        state.actionBufferMs = buf.readVarInt();
+        state.jumpCut = buf.readBoolean();
+        state.coyote = buf.readVarInt();
+        state.chainIndex = buf.readVarInt();
+        state.chainWindow = buf.readVarInt();
+        state.wallLeniency = buf.readVarInt();
+        state.wallNormalX = buf.readDouble();
+        state.wallNormalZ = buf.readDouble();
+        state.controlLock = buf.readVarInt();
+        state.ledgeRegrab = buf.readVarInt();
+        state.divedThisAir = buf.readBoolean();
+        state.spunThisAir = buf.readBoolean();
+        state.rollBoosts = buf.readVarInt();
+        state.rollBoostCooldown = buf.readVarInt();
+        state.ledgeFace = buf.readVarInt() - 1;
+        state.ledgeY = buf.readDouble();
+        state.anchorX = buf.readDouble();
+        state.anchorY = buf.readDouble();
+        state.anchorZ = buf.readDouble();
+        state.stickAngle = buf.readFloat();
+        state.stickTracked = buf.readBoolean();
+        for (int i = 0; i < SPIN_GESTURE_TICKS; i++) {
+            state.spinTurns[i] = buf.readFloat();
+        }
+        state.spinIndex = Mth.clamp(buf.readVarInt(), 0, SPIN_GESTURE_TICKS - 1);
+        for (int i = 0; i < MAX_SLOPE_WINDOW; i++) {
+            state.slopeDy[i] = buf.readDouble();
+            state.slopeDxz[i] = buf.readDouble();
+        }
+        state.slopeIndex = Mth.clamp(buf.readVarInt(), 0, MAX_SLOPE_WINDOW - 1);
+        state.lastLandingSpeed = buf.readDouble();
+        state.negateFallDamage = buf.readBoolean();
+        return state;
+    }
+
+    public byte[] toBytes() {
+        var buf = new FriendlyByteBuf(Unpooled.buffer());
+        this.write(buf);
+        var bytes = new byte[buf.readableBytes()];
+        buf.readBytes(bytes);
+        return bytes;
+    }
+
+    public PlatformerState copy() {
+        var buf = new FriendlyByteBuf(Unpooled.wrappedBuffer(this.toBytes()));
+        return read(buf);
+    }
+
+    public boolean sameAs(PlatformerState other) {
+        return Arrays.equals(this.toBytes(), other.toBytes());
+    }
+
+    /** FNV-1a of the encoding, which the client sends instead of the whole state. */
+    public long fingerprint() {
+        long hash = 0xcbf29ce484222325L;
+        for (byte b : this.toBytes()) {
+            hash ^= b & 0xFF;
+            hash *= 0x100000001b3L;
+        }
+        return hash;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%s#%d t=%d v=(%.4f, %.4f, %.4f) %s", this.move, this.moveSeq, this.moveTicks, this.vx, this.vy, this.vz, this.grounded ? "grounded" : "airborne");
+    }
+}
