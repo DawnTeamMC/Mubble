@@ -6,7 +6,7 @@ import fr.hugman.mubble.platformer.move.PlatformerMove;
 import net.minecraft.tags.TagKey;
 
 public class PlatformerMoveTags {
-    /** Every move that is a move of its own, which is what the Mario Boots enable. */
+    /** Every move that is a move of its own. */
     public static final TagKey<PlatformerMove> ALL = bind("all");
     /** Moves happening in the air. */
     public static final TagKey<PlatformerMove> AERIAL = bind("aerial");

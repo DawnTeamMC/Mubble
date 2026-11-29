@@ -3,7 +3,6 @@ package fr.hugman.mubble.platformer;
 import com.google.common.reflect.Reflection;
 import fr.hugman.mubble.Mubble;
 import fr.hugman.mubble.platformer.item.PlatformerDataComponents;
-import fr.hugman.mubble.platformer.item.PlatformerItems;
 import fr.hugman.mubble.platformer.move.PlatformerMoves;
 import fr.hugman.mubble.platformer.network.PlatformerEntityDataSerializers;
 import fr.hugman.mubble.platformer.network.PlatformerPayloadTypes;
@@ -32,9 +31,7 @@ public class MubblePlatformer implements ModInitializer {
         Reflection.initialize(PlatformerMoves.class);
         Reflection.initialize(PlatformerAttachments.class);
         Reflection.initialize(PlatformerRewardTypes.class);
-        Reflection.initialize(PlatformerItems.class);
         Reflection.initialize(PlatformerSounds.class);
-        PlatformerItems.registerCreativeTabs();
 
         PlatformerBuiltInRegistries.register();
         PlatformerPayloadTypes.registerTypes();

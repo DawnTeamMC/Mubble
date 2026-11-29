@@ -3,7 +3,6 @@ package fr.hugman.mubble.test.unit.support;
 import com.google.common.reflect.Reflection;
 import fr.hugman.mubble.platformer.PlatformerAttributes;
 import fr.hugman.mubble.platformer.item.PlatformerDataComponents;
-import fr.hugman.mubble.platformer.item.PlatformerItems;
 import fr.hugman.mubble.platformer.move.PlatformerMoves;
 import fr.hugman.mubble.platformer.registries.PlatformerBuiltInRegistries;
 import fr.hugman.mubble.platformer.reward.PlatformerRewardTypes;
@@ -52,7 +51,6 @@ public final class Registrations {
         Reflection.initialize(PlatformerAttributes.class);
         Reflection.initialize(PlatformerMoves.class);
         Reflection.initialize(PlatformerRewardTypes.class);
-        Reflection.initialize(PlatformerItems.class);
 
         Reflection.initialize(SuperMarioBlocks.class);
         Reflection.initialize(SuperMarioBlockEntityTypes.class);

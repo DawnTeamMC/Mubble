@@ -6,7 +6,6 @@ import fr.hugman.mubble.core.registries.MubbleBuiltInRegistries;
 import fr.hugman.mubble.platformer.references.PlatformerMoveIds;
 import fr.hugman.mubble.references.MubbleConsumeEffectTypeKeys;
 import fr.hugman.mubble.references.MubbleEntityTypeKeys;
-import fr.hugman.mubble.platformer.references.PlatformerItemIds;
 import fr.hugman.mubble.references.PowerUpActionTypesKeys;
 import fr.hugman.mubble.super_mario.SuperMario;
 import fr.hugman.mubble.super_mario.references.SuperMarioBlockItemIds;
@@ -88,12 +87,6 @@ public class ReferencesCoverageTest {
     @DisplayName("every registered platformer move is declared")
     void platformerMovesAreDeclared() {
         assertEveryEntryIsDeclared(PlatformerBuiltInRegistries.PLATFORMER_MOVE, Mubble.MOD_ID, PlatformerMoveIds.class);
-    }
-
-    @Test
-    @DisplayName("every registered Mubble item is declared")
-    void mubbleItemsAreDeclared() {
-        assertEveryEntryIsDeclared(BuiltInRegistries.ITEM, Mubble.MOD_ID, PlatformerItemIds.class);
     }
 
     private static void assertEveryEntryIsDeclared(Registry<?> registry, String namespace, Class<?> holder) {

@@ -23,7 +23,7 @@ For each move, the modes of every source that names it combine as **deny > force
 | `enable` | The move is available if the player owns it. |
 | *(nothing)* | The move is not available. |
 
-The layer is **on** when a profile is chosen *and* at least one move is available. Mario Boots enable every move, so a player who owns no move wearing them stays vanilla. Walking, falling and landing are not moves of their own and are always there once the layer is on. Parts of a move follow it: owning `ground_pound` also gives `ground_pound_land`, `ledge_grab` gives `ledge_climb`, `dive` gives `rollout`.
+The layer is **on** when a profile is chosen *and* at least one move is available. An item enabling every move does nothing for a player who owns none. Walking, falling and landing are not moves of their own and are always there once the layer is on. Parts of a move follow it: owning `ground_pound` also gives `ground_pound_land`, `ledge_grab` gives `ledge_climb`, `dive` gives `rollout`.
 
 `#mubble:speed` moves need food when the profile says so (`costs.hunger_gates_speed_moves`): at 6 food or less, as for sprinting, they are unavailable.
 
@@ -45,17 +45,13 @@ The layer steps aside, and vanilla takes over, while the player is dead, sleepin
 
 `moves` keys are moves (`mubble:dive`) or tags (`#mubble:aerial`); values are `enable` or `force`. Each item is a source with id `<item namespace>:equipment/<slot>/<item path>` and priority 0.
 
-### Mario Boots
-
-`mubble:mario_boots`: leather boots (vanilla model, tinted red-brown), profile `mubble:overworld`, enable all moves. Found in the creative Combat tab after leather boots. The crafting recipe `mubble:mario_boots` ships disabled (`fabric:false` condition) until it is decided; the loot table `mubble:gameplay/mario_boots` is the hook to hand them out from a quest, a chest or a gift.
-
 ## Profiles
 
 Profiles are a dynamic registry, `mubble:platformer_profile`, read from `data/<namespace>/mubble/platformer_profile/<name>.json` and synced to clients when they join. Two ship:
 
 | Profile | Use | Differences |
 |---|---|---|
-| `mubble:overworld` | Survival with Mario Boots | run 0.34 b/t, jumps at 0.9×, safety ceiling 2 b/t, full interaction, costs food, fall damage with 3 extra safe blocks |
+| `mubble:overworld` | Survival | run 0.34 b/t, jumps at 0.9×, safety ceiling 2 b/t, full interaction, costs food, fall damage with 3 extra safe blocks |
 | `mubble:trial` | Minigames, parkour | run 0.40 b/t, full jumps, safety ceiling 4 b/t, combat only, free, no fall damage |
 
 A data pack reload (`/reload`) re-reads every profile file and sends the new values to every client: players keep moving with the new numbers without rejoining.

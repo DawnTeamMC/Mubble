@@ -24,7 +24,8 @@ import fr.hugman.mubble.platformer.access.PlatformerSources;
 import fr.hugman.mubble.platformer.access.MoveSelector;
 import fr.hugman.mubble.platformer.move.PlatformerMoves;
 import fr.hugman.mubble.platformer.PlatformerAttributes;
-import fr.hugman.mubble.platformer.item.PlatformerItems;
+import fr.hugman.mubble.platformer.item.PlatformerDataComponents;
+import fr.hugman.mubble.platformer.item.PlatformerMovementComponent;
 import fr.hugman.mubble.platformer.reward.PlatformerMoveReward;
 import java.util.HashMap;
 import java.util.List;
@@ -41,6 +42,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -85,11 +87,11 @@ public class PlatformerLifecycleGameTest {
     }
 
     @GameTest(structure = PlatformerTestKit.LANE)
-    public void marioBootsEnableOnlyTheMovesOwned(GameTestHelper helper) {
+    public void bootsEnablingEveryMoveOnlyEnableTheMovesOwned(GameTestHelper helper) {
         var client = player(helper);
         var player = client.server();
         var controller = PlatformerController.of(player);
-        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(PlatformerItems.MARIO_BOOTS));
+        player.setItemSlot(EquipmentSlot.FEET, platformerBoots());
         client.tickServer();
         helper.assertFalse(controller.isActive(), "boots enabling moves the player owns none of should leave the layer off");
 
@@ -122,7 +124,7 @@ public class PlatformerLifecycleGameTest {
         var client = player(helper);
         var player = client.server();
         PlatformerUnlocks.unlock(player, MoveSelector.tag(PlatformerMoveTags.ALL));
-        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(PlatformerItems.MARIO_BOOTS));
+        player.setItemSlot(EquipmentSlot.MAINHAND, platformerBoots());
         client.tickServer();
         helper.assertFalse(PlatformerController.of(player).isActive(), "the component only counts in the slots it names");
         finish(helper, client);
@@ -151,7 +153,7 @@ public class PlatformerLifecycleGameTest {
         var player = client.server();
         var controller = PlatformerController.of(player);
         PlatformerUnlocks.unlock(player, MoveSelector.tag(PlatformerMoveTags.ALL));
-        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(PlatformerItems.MARIO_BOOTS));
+        player.setItemSlot(EquipmentSlot.FEET, platformerBoots());
         var frames = new PlatformerTestKit.Frames().forward().hold(SPRINT);
         for (int i = 0; i < 6; i++) {
             PlatformerTestKit.step(player, frames.next());
@@ -414,6 +416,17 @@ public class PlatformerLifecycleGameTest {
             PlatformerProfiles.setServerValues(restored);
         }
         finish(helper, client);
+    }
+
+    /** Leather boots enabling every move the player owns, under the overworld profile. */
+    private static ItemStack platformerBoots() {
+        var boots = new ItemStack(Items.LEATHER_BOOTS);
+        boots.set(PlatformerDataComponents.PLATFORMER_MOVEMENT, new PlatformerMovementComponent(
+                Optional.of(PlatformerProfileIds.OVERWORLD),
+                EquipmentSlotGroup.FEET,
+                Map.of(MoveSelector.tag(PlatformerMoveTags.ALL), AccessMode.ENABLE)
+        ));
+        return boots;
     }
 
     private static void putLive(ResourceKey<PlatformerProfile> key, PlatformerProfile profile) {

@@ -82,6 +82,5 @@ Not self-certified; these need a person in a real client, ideally against a dedi
 - The orbit camera: follow lag, recenter, sensitivity, the field of view kick, first person.
 - How the animations look, and that flips turn the right way for others watching.
 - Particles of every move, locally and from other players. The sounds of the moves have no files yet.
-- The Mario Boots' look (tinted leather boots) and tooltip.
 - Controller play with Controlify: analog walk and run, the action button, the spin gesture.
 - That nothing changes for a player without a source.

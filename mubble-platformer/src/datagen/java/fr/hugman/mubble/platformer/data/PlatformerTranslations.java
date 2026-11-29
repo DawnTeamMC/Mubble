@@ -117,7 +117,6 @@ public final class PlatformerTranslations {
         t.put("platformer." + M + ".guide.hold_on", pair("Hold On", "Se tenir"));
 
         // the item
-        t.put("item." + M + ".mario_boots", pair("Mario Boots", "Bottes de Mario"));
         t.put("item." + M + ".platformer_movement.tooltip", pair("Platformer movement when worn", "Déplacements plateforme une fois portées"));
         t.put("item." + M + ".platformer_movement.profile", pair("Profile: %s", "Profil : %s"));
 
