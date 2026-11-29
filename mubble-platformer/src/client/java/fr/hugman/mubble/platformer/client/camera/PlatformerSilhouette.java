@@ -28,7 +28,7 @@ import net.minecraft.world.entity.Entity;
 /**
  * The silhouette of the player through what hides them from the orbit camera: the camera does not
  * move in for what stands between it and the player, so the player shows through it instead, in a
- * light translucent gray, as in Super Mario Odyssey.
+ * light translucent gray.
  * <p>
  * The model of the player is drawn twice more, only where something already drawn stands in front of
  * it (the depth test is reversed), without writing depth:

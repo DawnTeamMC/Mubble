@@ -33,12 +33,12 @@ import org.jspecify.annotations.Nullable;
  * The controller side of the platformer layer, when Controlify is installed.
  * <p>
  * Every platformer action has a binding of its own, in the <em>Platformer Movement</em> category of
- * Controlify's controls, laid out by default as in Super Mario Odyssey (see
- * {@link PlatformerControllerLayout}): Controlify's own bindings and defaults stay as they are. The
- * buttons press the platformer keys, so that the layer reads one set of keys whatever plays it; the stick
- * is read analog. The bindings belong to a context of their own, which only applies while the layer
- * drives, outside of any screen. Meanwhile, a binding of Controlify's on a button the platformer layout
- * uses gives way, see {@link PlatformerControllerLayout#yields}. The button guide follows (see
+ * Controlify's controls, laid out by default as {@link PlatformerControllerLayout} says:
+ * Controlify's own bindings and defaults stay as they are. The buttons press the platformer keys,
+ * so that the layer reads one set of keys whatever plays it; the stick is read analog. The bindings
+ * belong to a context of their own, which only applies while the layer drives, outside of any
+ * screen. Meanwhile, a binding of Controlify's on a button the platformer layout uses gives way,
+ * see {@link PlatformerControllerLayout#yields}. The button guide follows (see
  * {@link PlatformerGuide}), and cues rumble the controller.
  */
 @Environment(EnvType.CLIENT)

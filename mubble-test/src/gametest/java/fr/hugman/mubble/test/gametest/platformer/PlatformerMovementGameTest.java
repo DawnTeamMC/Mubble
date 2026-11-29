@@ -592,7 +592,7 @@ public class PlatformerMovementGameTest {
         PlatformerTestKit.step(player, frames.next());
         helper.assertFalse(move(player) == PlatformerMoves.DIVE, "action in the air, without a ground pound");
 
-        // as in Super Mario Odyssey: ground pound, then action
+        // ground pound, then action
         PlatformerTestKit.step(player, frames.press(CROUCH));
         helper.assertValueEqual(move(player), PlatformerMoves.GROUND_POUND, "crouch in the air");
         PlatformerTestKit.step(player, frames.tap(ACTION));

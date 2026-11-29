@@ -3,9 +3,9 @@ package fr.hugman.mubble.platformer;
 import net.minecraft.util.Mth;
 
 /**
- * How the orbit camera swings round behind the player on its own, the way the camera of Super Mario
- * Odyssey does: so slowly and so late that the player hardly notices it. The camera is the player's
- * to turn; following only tidies up after them.
+ * How the orbit camera swings round behind the player on its own: so slowly and so late that the
+ * player hardly notices it. The camera is the player's to turn; following only tidies up after
+ * them.
  * <ul>
  *     <li><b>Speed</b> is what lets it turn readily: walking, it does not move; running, it barely
  *     does; rolling, diving or long jumping past the run speed, it follows plainly.</li>

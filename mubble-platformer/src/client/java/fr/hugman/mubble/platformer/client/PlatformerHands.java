@@ -9,10 +9,10 @@ import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The hands while the platformer layer drives. They answer to the platformer attack and use keys, which stand
- * in for the vanilla ones, and share them with the moves as Cappy's buttons are in Super Mario
- * Odyssey: a press goes to the moves while crouch is held (a roll) or while the move keeps the hands
- * busy (a dive out of a ground pound, a roll boost), and to the item in hand the rest of the time, see
+ * The hands while the platformer layer drives. They answer to the platformer attack and use keys,
+ * which stand in for the vanilla ones, and share them with the moves: a press goes to the moves
+ * while crouch is held (a roll) or while the move keeps the hands busy (a dive out of a ground
+ * pound, a roll boost), and to the item in hand the rest of the time, see
  * {@link PlatformerController#handsGoToMoves}.
  * <p>
  * A press given to the moves is kept from the hands until the key is let go, so that holding it does

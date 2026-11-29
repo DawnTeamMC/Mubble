@@ -14,10 +14,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
 /**
- * The controller layout of the platformer layer: its own bindings, laid out by default as in Super Mario
- * Odyssey, in a context of their own that only applies while the layer drives and no screen is open.
+ * The controller layout of the platformer layer: its own bindings, in a context of their own that
+ * only applies while the layer drives and no screen is open.
  * <p>
- * By default: the stick moves, A and B jump, Y and X attack and use (Cappy's buttons: a roll when
+ * By default: the stick moves, A and B jump, Y and X attack and use (or move: a roll when
  * crouching, a dive out of a ground pound), ZR crouches and ground pounds, ZL triggers the power-up,
  * pressing the left stick sprints, pressing the right stick recenters the camera, and the D-pad up
  * opens the inventory, which X takes. Buttons are named after their place, as Controlify names them:

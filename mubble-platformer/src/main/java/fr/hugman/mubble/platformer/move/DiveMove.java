@@ -4,7 +4,7 @@ import fr.hugman.mubble.platformer.sim.MoveContext;
 import net.minecraft.world.entity.Pose;
 
 /**
- * Action during a ground pound, as in Super Mario Odyssey: instead of dropping, a forward lunge, body
+ * Action during a ground pound: instead of dropping, a forward lunge, body
  * flat, once per airtime. The landing rolls out of it, see {@link RolloutMove}.
  */
 public class DiveMove extends PlatformerMove {

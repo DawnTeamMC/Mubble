@@ -1,6 +1,6 @@
 # 🏃 Mubble: Platformer Movement
 
-An optional movement layer for Mubble, in the spirit of *Super Mario Odyssey*: chained jumps, backflips, long jumps, ground pounds, dives, rolls, wall jumps, ledge grabs and spins, with an orbit camera. It keeps vanilla's hitboxes, collisions and server rules, and a player nothing gives it to plays vanilla.
+An optional movement layer for Mubble, in the spirit of 3D platformers: chained jumps, backflips, long jumps, ground pounds, dives, rolls, wall jumps, ledge grabs and spins, with an orbit camera. It keeps vanilla's hitboxes, collisions and server rules, and a player nothing gives it to plays vanilla.
 
 - Mod id `mubble_platformer`, nested in the Mubble jar. Its content keeps the `mubble` namespace.
 - Depends on Mubble's core. Optional: [Controlify](https://modrinth.com/mod/controlify) for controller bindings, its button guide and rumble; [Mod Menu](https://modrinth.com/mod/modmenu) for the settings screen.
