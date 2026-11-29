@@ -21,32 +21,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
- * The client side settings of the platformer movement layer, kept in {@code config/mubble-platformer-client.json}
- * and shown in the settings of Mubble, see {@link PlatformerSettings}. Missing or invalid fields keep their
- * default; the file is written back with every field on load, defaults included, so that it documents itself.
- *
- * @param orbitCamera         whether the third person (back) camera orbits freely around the player,
- *                            the stick moving the player relative to it
- * @param autoCameraKeyboard  whether the orbit camera swings round behind the player as they move,
- *                            playing on the keyboard and mouse
- * @param autoCameraController the same, playing on a controller
- * @param autoCameraSpeed     how fast it swings round at its quickest, rolling sideways past the run speed,
- *                            in degrees per second, see {@link fr.hugman.mubble.platformer.PlatformerCameraFollow}
- * @param cameraDistanceScale distance between the orbit camera and the player, as a scale of the one of
- *                            the vanilla third person camera ({@code minecraft:camera_distance}, 4 blocks
- *                            unless something changes it)
- * @param cameraHeight        height of the point the camera looks at, above the eyes, in blocks
- * @param cameraMargin        how much room the camera leaves around the player before following them,
- *                            as a scale of the margins of {@link fr.hugman.mubble.platformer.PlatformerFraming}: 0
- *                            keeps the player in the middle
- * @param recenterSpeed       how fast the camera swings back behind the player, in degrees per second
- * @param orbitSensitivity    scale of the mouse and right stick while orbiting
- * @param minPitch            how far up the camera may look, in degrees
- * @param maxPitch            how far down the camera may look, in degrees
- * @param fovKick             extra field of view at full run speed, as a share of the base one
- * @param respectProfileHints whether the camera hints of the active profile apply
- * @param debugHud            whether the debug HUD starts shown
- * @param silhouette          whether the player shows through what hides them from the orbit camera
+ * The client settings, in {@code config/mubble-platformer-client.json}. Missing or invalid fields
+ * keep their default, and the file is written back with every field, so that it documents itself.
  */
 @Environment(EnvType.CLIENT)
 public record PlatformerClientConfig(
@@ -111,10 +87,7 @@ public record PlatformerClientConfig(
         }
     }
 
-    /**
-     * Turns the camera distance of a file written before it was a scale, in blocks, into the scale of
-     * the vanilla distance that gives the same distance.
-     */
+    /** Files written before the distance was a scale had it in blocks. */
     private static void migrateCameraDistance(JsonElement json) {
         if (json instanceof JsonObject object && !object.has("camera_distance_scale")
                 && object.get("camera_distance") instanceof JsonPrimitive blocks && blocks.isNumber()) {
@@ -122,13 +95,11 @@ public record PlatformerClientConfig(
         }
     }
 
-    /** The same settings, the camera following the player round on a controller or not. */
     public PlatformerClientConfig withAutoCameraController(boolean on) {
         return new PlatformerClientConfig(this.orbitCamera, this.autoCameraKeyboard, on, this.autoCameraSpeed, this.cameraDistanceScale, this.cameraHeight,
                 this.cameraMargin, this.recenterSpeed, this.orbitSensitivity, this.minPitch, this.maxPitch, this.fovKick, this.respectProfileHints, this.debugHud, this.silhouette);
     }
 
-    /** Sets the settings, as the settings screen does, and writes them down. */
     public static void set(PlatformerClientConfig config) {
         current = config;
         try {
@@ -144,7 +115,6 @@ public record PlatformerClientConfig(
         Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(encoded));
     }
 
-    /** A field written even at its default, which reads back as its default when it is missing or invalid. */
     private static <T> MapCodec<T> field(Codec<T> codec, String name, T defaultValue) {
         return codec.fieldOf(name).orElse(PlatformerClientConfig::warnInvalid, defaultValue);
     }

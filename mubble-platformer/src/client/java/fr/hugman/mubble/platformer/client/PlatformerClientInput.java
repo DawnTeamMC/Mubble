@@ -15,14 +15,8 @@ import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
 
 /**
- * Samples the platformer actions every frame, and hands one input frame per tick to the local driver.
- * <p>
- * Everything comes from the keys of the layer (see {@link PlatformerKeyMappings}), which a controller mod
- * such as Controlify presses for its own bindings, and the movement stick from the movement keys or
- * the analog stick of the controller. While the layer drives, the vanilla keys they stand in for
- * stand aside: the hands answer to the platformer attack and use (see {@link PlatformerHands}), and the jump,
- * sneak and sprint of the player are the platformer ones (see {@link #standIn}), so that crouching shows
- * and the server knows of it whatever key it is on.
+ * Samples the platformer actions every frame and hands one input frame per tick to the local
+ * driver. Everything comes from the platformer keys, which Controlify presses for its own bindings.
  */
 @Environment(EnvType.CLIENT)
 public final class PlatformerClientInput {
@@ -33,7 +27,7 @@ public final class PlatformerClientInput {
     private PlatformerClientInput() {
     }
 
-    /** Called at the very start of every frame, right after the window events were polled. */
+    /** Called right after the window events were polled. */
     public static void onFrame(Minecraft minecraft) {
         var player = minecraft.player;
         if (player == null || !PlatformerController.of(player).isDriving()) {
@@ -46,7 +40,6 @@ public final class PlatformerClientInput {
             // the keys of the layer mean nothing meanwhile: their presses must not pile up for later
             for (var key : PlatformerKeyMappings.DRIVING) {
                 while (key.consumeClick()) {
-                    // dropped
                 }
             }
             return;
@@ -75,24 +68,22 @@ public final class PlatformerClientInput {
     }
 
     /**
-     * The input of the player while the layer drives, once vanilla read it from its keys: the jump,
-     * sneak and sprint vanilla knows are the platformer ones, whatever keys they are on.
+     * While the layer drives, the jump, sneak and sprint vanilla knows are the platformer ones, so
+     * that crouching shows and the server knows of it.
      */
     public static Input standIn(Input vanilla) {
         return new Input(vanilla.forward(), vanilla.backward(), vanilla.left(), vanilla.right(), jumpHeld(), crouchHeld(), false);
     }
 
-    /** Whether jump was held at the last frame. */
     public static boolean jumpHeld() {
         return (down & PlatformerInputFrame.JUMP) != 0;
     }
 
-    /** Whether crouch was held at the last frame. */
     public static boolean crouchHeld() {
         return (down & PlatformerInputFrame.CROUCH) != 0;
     }
 
-    /** Presses action now: a press of attack or use went to the moves, see {@link PlatformerHands}. */
+    /** A press of attack or use went to the moves. */
     public static void pressAction() {
         down |= PlatformerInputFrame.ACTION;
         COLLECTOR.sampleFrame(System.nanoTime(), down, PlatformerInputFrame.ACTION);
@@ -110,10 +101,6 @@ public final class PlatformerClientInput {
         return bits;
     }
 
-    /**
-     * The frame of the tick about to be simulated: the movement stick turned into the world by the
-     * camera, and every action sampled since the previous tick.
-     */
     public static PlatformerInputFrame frame(LocalPlayer player, int tick) {
         boolean coupled = PlatformerCamera.coupled();
         float yaw = yaw(player);
@@ -122,7 +109,7 @@ public final class PlatformerClientInput {
         return PlatformerCamera.facesCrosshair() ? frame.aiming() : frame;
     }
 
-    /** The input of the player as it stands, with nothing pressed: what the previews of the button guide start from. */
+    /** With nothing pressed: what the previews of the button guide start from. */
     public static PlatformerInputFrame current(LocalPlayer player) {
         boolean coupled = PlatformerCamera.coupled();
         float yaw = yaw(player);
@@ -131,10 +118,7 @@ public final class PlatformerClientInput {
         return PlatformerCamera.facesCrosshair() ? frame.aiming() : frame;
     }
 
-    /**
-     * The yaw of the view: the camera's while it orbits, aiming included, where the body looks at the
-     * crosshair from beside the camera, a few degrees off it; the player's otherwise.
-     */
+    /** The camera's while it orbits, the player's otherwise. */
     private static float yaw(LocalPlayer player) {
         return PlatformerCamera.isOrbiting() ? PlatformerCamera.yaw() : player.getYRot();
     }
@@ -147,7 +131,7 @@ public final class PlatformerClientInput {
         return new float[]{move.x * cos - move.y * sin, move.y * cos + move.x * sin};
     }
 
-    /** The movement stick, relative to the view: x to the left, y forward, as vanilla's. */
+    /** As vanilla's: x to the left, y forward. */
     private static Vec2 move() {
         if (Minecraft.getInstance().gui.screen() != null) {
             return Vec2.ZERO;

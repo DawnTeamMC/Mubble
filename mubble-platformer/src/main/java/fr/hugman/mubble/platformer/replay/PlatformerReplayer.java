@@ -16,20 +16,13 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Plays input frames back through the shared simulation, the way either side would.
- */
+/** Plays input frames back through the shared simulation, the way either side would. */
 public final class PlatformerReplayer {
     private PlatformerReplayer() {
     }
 
     /**
-     * One step of a trajectory.
-     *
-     * @param tick     the tick number of the frame
-     * @param position where the step ended
-     * @param state    the encoding of the state after the step
-     * @param result   what the world did with the step
+     * @param state the encoding of the state after the step
      */
     public record Point(int tick, Vec3 position, byte[] state, MoveResult result) {
         public boolean sameAs(Point other) {
@@ -37,10 +30,6 @@ public final class PlatformerReplayer {
         }
     }
 
-    /**
-     * Plays {@code frames} the way a client predicts: each step moves {@code player} through vanilla
-     * collisions.
-     */
     public static List<Point> playAsClient(Player player, PlatformerState state, List<PlatformerInputFrame> frames, Supplier<PlatformerTuning> tuning) {
         var world = new PlatformerWorld(player);
         var body = new EntityBody(player);
@@ -53,8 +42,8 @@ public final class PlatformerReplayer {
     }
 
     /**
-     * Plays a client trajectory back the way the server validates it: each step is planned from the
-     * position the client reported, and settled with the result it reported.
+     * Each step planned from the position the client reported, and settled with the result it
+     * reported.
      */
     public static List<Point> playAsServer(Player player, PlatformerState state, List<PlatformerInputFrame> frames, List<Point> client, Vec3 start, Supplier<PlatformerTuning> tuning) {
         var world = new PlatformerWorld(player);
@@ -71,7 +60,6 @@ public final class PlatformerReplayer {
         return points;
     }
 
-    /** The first step where two trajectories disagree, if any. */
     public static Optional<Integer> firstDivergence(List<Point> a, List<Point> b) {
         int size = Math.min(a.size(), b.size());
         for (int i = 0; i < size; i++) {
@@ -82,10 +70,6 @@ public final class PlatformerReplayer {
         return a.size() == b.size() ? Optional.empty() : Optional.of(size);
     }
 
-    /**
-     * A player moving through vanilla collisions: the body of a client, and of the tests standing in
-     * for one.
-     */
     public static final class EntityBody implements PlatformerBody {
         private final Player player;
 

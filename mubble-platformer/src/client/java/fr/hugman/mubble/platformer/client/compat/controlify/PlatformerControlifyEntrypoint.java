@@ -30,16 +30,9 @@ import net.minecraft.world.phys.Vec2;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The controller side of the platformer layer, when Controlify is installed.
- * <p>
- * Every platformer action has a binding of its own, in the <em>Platformer Movement</em> category of
- * Controlify's controls, laid out by default as {@link PlatformerControllerLayout} says:
- * Controlify's own bindings and defaults stay as they are. The buttons press the platformer keys,
- * so that the layer reads one set of keys whatever plays it; the stick is read analog. The bindings
- * belong to a context of their own, which only applies while the layer drives, outside of any
- * screen. Meanwhile, a binding of Controlify's on a button the platformer layout uses gives way,
- * see {@link PlatformerControllerLayout#yields}. The button guide follows (see
- * {@link PlatformerGuide}), and cues rumble the controller.
+ * The controller side of the platformer layer, when Controlify is installed: a binding for every
+ * platformer action, pressing the platformer keys, and the stick read analog. Controlify's own
+ * bindings and defaults stay as they are.
  */
 @Environment(EnvType.CLIENT)
 public final class PlatformerControlifyEntrypoint implements ControlifyEntrypoint, PlatformerControllerBindings {
@@ -50,12 +43,10 @@ public final class PlatformerControlifyEntrypoint implements ControlifyEntrypoin
     public void onControlifyPreInit(PreInitContext context) {
         var bindings = context.bindings();
         bindings.registerBindContext(PlatformerControllerLayout.CONTEXT);
-        // the stick, read analog
         this.forward = stick(bindings, PlatformerKeyMappings.FORWARD, "left_stick_up");
         this.backward = stick(bindings, PlatformerKeyMappings.BACKWARD, "left_stick_down");
         this.left = stick(bindings, PlatformerKeyMappings.LEFT, "left_stick_left");
         this.right = stick(bindings, PlatformerKeyMappings.RIGHT, "left_stick_right");
-        // the buttons, pressing the platformer keys
         pressing(bindings, PlatformerKeyMappings.JUMP, button("south"));
         pressing(bindings, PlatformerKeyMappings.JUMP_ALT, button("east"));
         pressing(bindings, PlatformerKeyMappings.CROUCH, axis("right_trigger"));
@@ -65,11 +56,9 @@ public final class PlatformerControlifyEntrypoint implements ControlifyEntrypoin
         pressing(bindings, PlatformerKeyMappings.SPIN, null);
         pressing(bindings, PlatformerKeyMappings.RECENTER, button("right_stick"));
         pressing(bindings, PlatformerKeyMappings.DEBUG_HUD, null);
-        // what the layout moves aside comes back on buttons of its own; the inventory key is pressed on
-        // tick, as the options that hold it do not exist yet
+        // the inventory key is pressed on tick, as the options that hold it do not exist yet
         layout(bindings, "platformer_power_up", axis("left_trigger"), builder -> builder.keyEmulation(MubbleKeyBindings.TRIGGER_POWER_UP));
         this.inventory = layout(bindings, "platformer_inventory", button("dpad_up"), builder -> builder);
-        // the camera following the player round, the one setting of the layer about controllers, at hand
         // in Controlify's controls and radial menu, which gives it an icon
         this.autoCamera = bindings.registerBinding(builder -> builder
                 .id(Mubble.id("platformer_auto_camera"))
@@ -93,7 +82,6 @@ public final class PlatformerControlifyEntrypoint implements ControlifyEntrypoin
         return register(bindings, "key." + Mubble.MOD_ID + "." + name, input, more);
     }
 
-    /** A binding of the platformer layout, named after the translation key {@code key.mubble.<name>}, as {@code mubble:<name>}. */
     private static InputBindingSupplier register(ControlifyBindApi bindings, String translation, @Nullable Input input, ControlifyBindApi.RegistryCallback more) {
         var id = Mubble.id(translation.substring(translation.lastIndexOf('.') + 1));
         PlatformerControllerLayout.BINDINGS.add(id);
@@ -126,10 +114,7 @@ public final class PlatformerControlifyEntrypoint implements ControlifyEntrypoin
     public void onControllersDiscovered(ControlifyApi controlify) {
     }
 
-    /**
-     * The bindings that act themselves, the context keeping them to the layout: the auto camera, and the
-     * inventory, which presses the key the way {@code keyEmulation} would.
-     */
+    /** The bindings that act themselves rather than through a key. */
     private void tick(Minecraft minecraft) {
         var player = minecraft.player;
         if (player == null || minecraft.gui.screen() != null) {

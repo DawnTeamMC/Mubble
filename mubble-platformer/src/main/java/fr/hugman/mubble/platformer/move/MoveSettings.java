@@ -9,18 +9,8 @@ import java.util.Optional;
 import net.minecraft.resources.Identifier;
 
 /**
- * What a profile says about one of its moves.
- * <p>
- * A move a profile does not list is not available under it, whatever the sources of the player say:
- * listing a move is how a profile supports it, and these settings are its numbers there.
- *
- * @param exhaustion food exhaustion added each time the move starts, when the profile charges for it
- * @param handsBusy  whether the move keeps the hands from attacking and using items, when the move
- *                   should not keep its own default
- * @param animation  the animation played during the move, when it should not be the one named after
- *                   the move
- * @param cues       the sounds and particles of the move
- * @param params     the numbers of the move, see {@link PlatformerMove#params()}
+ * What a profile says about one of its moves. A move the profile does not list is never available
+ * under it.
  */
 public record MoveSettings(
         float exhaustion,
@@ -40,9 +30,8 @@ public record MoveSettings(
     ).apply(instance, MoveSettings::new));
 
     /**
-     * The settings of {@code move}: a parameter the move does not declare, or one out of its range,
-     * is an error rather than something silently ignored, since a typo in a profile would otherwise
-     * look exactly like a parameter left at its default.
+     * An unknown or out-of-range parameter fails the profile, since a typo would otherwise look
+     * like a parameter left at its default.
      */
     public static Codec<MoveSettings> codecFor(PlatformerMove move) {
         return UNCHECKED_CODEC.validate(settings -> {

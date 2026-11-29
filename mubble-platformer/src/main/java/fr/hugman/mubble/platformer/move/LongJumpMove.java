@@ -3,13 +3,9 @@ package fr.hugman.mubble.platformer.move;
 import fr.hugman.mubble.platformer.sim.MoveContext;
 import net.minecraft.world.entity.Pose;
 
-/**
- * Crouching and jumping while running: low, far and fast, body flat.
- */
 public class LongJumpMove extends ArcMove {
-    /** Speed the long jump launches at, unless the player already goes faster. */
+    /** Unless the player already goes faster. */
     public static final MoveParam SPEED = MoveParam.speed("speed", 0.55D);
-    /** Share of the run speed the player needs to move at. */
     public static final MoveParam MIN_SPEED = MoveParam.factor("min_speed", 0.5D);
 
     public LongJumpMove(Properties properties) {

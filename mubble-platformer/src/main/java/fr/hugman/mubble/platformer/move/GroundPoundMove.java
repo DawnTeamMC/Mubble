@@ -2,20 +2,12 @@ package fr.hugman.mubble.platformer.move;
 
 import fr.hugman.mubble.platformer.sim.MoveContext;
 
-/**
- * Crouching in the air: a brief hang, then a straight, fast drop. Its landing takes no fall damage
- * and can be jumped out of very high, see {@link GroundPoundJumpMove}. Action, at any point of it,
- * dives forward instead, see {@link DiveMove}. In water, the drop is slower, and action dashes, see
- * {@link SwimDashMove}.
- */
 public class GroundPoundMove extends PlatformerMove {
-    /** How long the player hangs before dropping. */
     public static final MoveParam HANG_TICKS = MoveParam.ticks("hang_ticks", 6.0D);
-    /** Speed of the drop; the value the profile gives {@code mubble:platformer_ground_pound_speed}, which is what the drop reads. */
     public static final MoveParam DROP_SPEED = MoveParam.speed("drop_speed", 1.2D);
     /** How high above the ground the player has to be. */
     public static final MoveParam MIN_HEIGHT = MoveParam.blocks("min_height", 1.0D);
-    /** Share of the drop speed left in water, which slows the pound down. */
+    /** Share of the drop speed left in water. */
     public static final MoveParam WATER_DROP = MoveParam.factor("water_drop", 0.35D);
 
     public GroundPoundMove(Properties properties) {

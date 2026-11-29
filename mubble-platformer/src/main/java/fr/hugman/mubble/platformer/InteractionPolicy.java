@@ -3,18 +3,11 @@ package fr.hugman.mubble.platformer;
 import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
 
-/**
- * What the hands of a player under a profile may still do.
- * <p>
- * This is the profile-wide rule. On top of it, every move flagged {@code hands_busy} keeps the hands
- * from attacking and using anything for as long as it lasts, whatever the policy.
- */
+/** What the hands may still do under a profile, on top of moves with busy hands. */
 public enum InteractionPolicy implements StringRepresentable {
-    /** Everything vanilla allows. */
     FULL("full"),
-    /** Attacking entities and using items in the air (bows, food, shields); no mining, placing or using blocks and entities. */
+    /** Fighting and using items only. */
     COMBAT_ONLY("combat_only"),
-    /** Nothing at all: no attack, no use, no mining, no placing. */
     NONE("none");
 
     public static final Codec<InteractionPolicy> CODEC = StringRepresentable.fromEnum(InteractionPolicy::values);

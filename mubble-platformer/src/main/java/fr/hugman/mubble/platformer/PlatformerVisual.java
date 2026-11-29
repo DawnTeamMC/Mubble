@@ -10,13 +10,11 @@ import net.minecraft.resources.ResourceKey;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What other players need to know about the platformer movement of a player to show it: the move, when
- * it started, and how hard it started. It is synced with the entity, like the pose.
+ * What other players need to show the platformer movement of a player, synced with the entity like
+ * the pose.
  *
- * @param move      the current move, or {@code null} when the layer is off
- * @param seq       the number of the start of that move, which changes even when the same move starts again
- * @param intensity how hard the move started: the landing speed of a landing, the speed otherwise
- * @param profile   the active profile, whose cues and animations the move plays with
+ * @param seq changes even when the same move starts again
+ * @param intensity the landing speed of a landing, the speed otherwise
  */
 public record PlatformerVisual(@Nullable PlatformerMove move, int seq, float intensity, @Nullable ResourceKey<PlatformerProfile> profile) {
     public static final PlatformerVisual NONE = new PlatformerVisual(null, 0, 0.0F, null);

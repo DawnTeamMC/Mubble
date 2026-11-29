@@ -25,14 +25,12 @@ import net.minecraft.world.phys.shapes.Shapes;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The read-only questions the simulation asks the world.
- * <p>
- * Every answer only depends on the blocks and on the player's collision context, which both sides
- * know alike: that is what keeps the step deterministic. Entities are left out on purpose, since a
- * boat or a shulker can sit a few ticks apart on the client and the server.
+ * The questions the simulation asks the world. Answers only depend on blocks and on the solid
+ * entities vanilla collides the player with, which both sides know alike: that keeps the step
+ * deterministic.
  */
 public final class PlatformerWorld {
-    /** How far below the feet a block still counts as supporting them, the way vanilla reads its friction. */
+    /** The way vanilla reads friction. */
     private static final double SUPPORT_OFFSET = 0.500001D;
 
     private final Player player;
@@ -41,10 +39,7 @@ public final class PlatformerWorld {
         this.player = player;
     }
 
-    /**
-     * The level the player is in now. Read every time rather than kept: a server player stays the same
-     * object when it changes dimension.
-     */
+    /** Read every time: a server player stays the same object when it changes dimension. */
     public Level level() {
         return this.player.level();
     }
@@ -62,10 +57,8 @@ public final class PlatformerWorld {
     }
 
     /**
-     * Whether anything solid overlaps {@code box}: blocks, the world border, and the entities vanilla
-     * collisions stop the player at, such as boats, shulkers or cloud platforms. Those are asked the
-     * same question vanilla asks them, so one only solid from above, or for some players, is solid
-     * here exactly when it is for the player's own moves.
+     * Blocks, the world border, and the entities vanilla stops the player at, such as boats or
+     * cloud platforms, asked the same question vanilla asks them.
      */
     public boolean collides(AABB box) {
         if (!this.level().noBlockCollision(this.player, box) || !this.level().getWorldBorder().isWithinBounds(box)) {
@@ -80,11 +73,7 @@ public final class PlatformerWorld {
         return false;
     }
 
-    /**
-     * How far {@code box} can move down before landing on something, block or solid entity, up to {@code max}.
-     *
-     * @return the distance, or a negative number when nothing is within reach
-     */
+    /** Negative when nothing is within {@code max}. */
     public double distanceToGround(AABB box, double max) {
         var shapes = this.level().getCollisions(this.player, box.expandTowards(0.0D, -max, 0.0D));
         double allowed = Shapes.collide(Direction.Axis.Y, box, shapes, -max);
@@ -92,7 +81,6 @@ public final class PlatformerWorld {
         return distance < max - 1.0E-7D ? distance : -1.0D;
     }
 
-    /** How far {@code box} can move along {@code axis}, up to {@code distance}, which may be negative, among blocks and solid entities. */
     public double sweep(AABB box, Direction.Axis axis, double distance) {
         var shapes = this.level().getCollisions(this.player, box.expandTowards(
                 axis == Direction.Axis.X ? distance : 0.0D,
@@ -110,10 +98,7 @@ public final class PlatformerWorld {
     }
 
     /**
-     * What the player can climb at {@code position}, as vanilla has it: a block tagged climbable
-     * (ladders, vines, scaffolding...), an open trapdoor over a ladder facing the same way, or powder
-     * snow the hitbox {@code box} is in, for a player who can walk on it (see {@link #powderSnow}).
-     * Null when there is nothing to climb.
+     * As vanilla has it, powder snow included for a player who can walk on it. Null when nothing.
      */
     @Nullable
     public BlockState climbable(Vec3 position, AABB box) {
@@ -131,11 +116,7 @@ public final class PlatformerWorld {
         return this.powderSnow(box);
     }
 
-    /**
-     * Powder snow {@code box} is in, when the player can walk on it: vanilla lets such a player climb
-     * out of powder snow they were in, as out of a ladder ({@code handleRelativeFrictionAndCalculateMovement}).
-     * Whether they can walk on it only depends on their boots, which both sides know alike.
-     */
+    /** Vanilla lets a player who can walk on powder snow climb out of it, as out of a ladder. */
     @Nullable
     private BlockState powderSnow(AABB box) {
         if (!PowderSnowBlock.canEntityWalkOnPowderSnow(this.player)) {
@@ -152,12 +133,8 @@ public final class PlatformerWorld {
     }
 
     /**
-     * The block whose friction, speed and jump factors apply to the player standing at {@code position},
-     * as vanilla's {@code getBlockPosBelowThatAffectsMyMovement}: the block the feet rest on, the one
-     * closest to the player when they rest on several, so that the edge of a block of ice still slides
-     * with the center over air. Walls and fence gates count as they are, any other block through the
-     * one {@link #SUPPORT_OFFSET} below the feet in its column. With nothing under the feet, it is the
-     * block {@link #SUPPORT_OFFSET} below the center.
+     * As vanilla's {@code getBlockPosBelowThatAffectsMyMovement}, so that the edge of a block of
+     * ice still slides with the center over air.
      */
     public BlockPos supportingPos(Vec3 position) {
         var support = this.supportingBlock(position);
@@ -172,9 +149,8 @@ public final class PlatformerWorld {
     }
 
     /**
-     * The block the feet rest on, as vanilla's {@code checkSupportingBlock} finds it, or null. Vanilla's
-     * {@code Level.findSupportingBlock} measures distances from where the entity stands now, which the
-     * server only knows up to the last validated step: this measures them from {@code position} instead.
+     * As vanilla's {@code checkSupportingBlock}, measured from {@code position} rather than from
+     * the entity, which the server only knows up to the last validated step.
      */
     @Nullable
     private BlockPos supportingBlock(Vec3 position) {
@@ -194,19 +170,13 @@ public final class PlatformerWorld {
         return closest;
     }
 
-    /** The friction of the block under {@code position}, with the friction modifier attribute applied like vanilla does. */
     public float friction(Vec3 position) {
         float friction = this.blockState(this.supportingPos(position)).getBlock().getFriction();
         float modifier = (float) this.player.getAttributeValue(Attributes.FRICTION_MODIFIER);
         return Math.clamp(1.0F - (1.0F - friction) * modifier, 0.0F, 1.0F);
     }
 
-    /**
-     * The speed factor of the blocks at and under {@code position} (soul sand, honey...), as vanilla's
-     * {@code LivingEntity.getBlockSpeedFactor}: water and bubble columns keep their own factor whatever
-     * lies under them, and the movement efficiency attribute (soul speed) brings the factor back
-     * towards 1.
-     */
+    /** As vanilla's {@code LivingEntity.getBlockSpeedFactor}, movement efficiency included. */
     public float speedFactor(Vec3 position) {
         var here = this.blockState(BlockPos.containing(position));
         float factor = here.getBlock().getSpeedFactor();
@@ -216,16 +186,12 @@ public final class PlatformerWorld {
         return Mth.lerp((float) this.player.getAttributeValue(Attributes.MOVEMENT_EFFICIENCY), factor, 1.0F);
     }
 
-    /** The jump factor of the blocks at and under {@code position}: honey... */
     public float jumpFactor(Vec3 position) {
         float here = this.blockState(BlockPos.containing(position)).getBlock().getJumpFactor();
         return here == 1.0F ? this.blockState(this.supportingPos(position)).getBlock().getJumpFactor() : here;
     }
 
-    /**
-     * How deep in water {@code box} stands: from its bottom up to the highest water surface it
-     * touches, as vanilla measures the fluid height of an entity. 0 out of water.
-     */
+    /** As vanilla measures the fluid height of an entity. 0 out of water. */
     public double waterDepth(AABB box) {
         var inner = box.deflate(0.001D);
         int minX = Mth.floor(inner.minX);

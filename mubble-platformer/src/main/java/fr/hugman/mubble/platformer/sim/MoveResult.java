@@ -4,16 +4,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
-/**
- * What the world did with the displacement a step asked for.
- *
- * @param dx                 how far the player actually moved along x
- * @param dy                 how far the player actually moved along y
- * @param dz                 how far the player actually moved along z
- * @param onGround           whether the player stands on something afterwards
- * @param horizontalCollision whether a wall stopped part of the horizontal motion
- * @param verticalCollision  whether a floor or a ceiling stopped part of the vertical motion
- */
+/** What the world did with the displacement a step asked for. */
 public record MoveResult(double dx, double dy, double dz, boolean onGround, boolean horizontalCollision, boolean verticalCollision) {
     public static final StreamCodec<ByteBuf, MoveResult> STREAM_CODEC = StreamCodec.of(
             (buf, result) -> {

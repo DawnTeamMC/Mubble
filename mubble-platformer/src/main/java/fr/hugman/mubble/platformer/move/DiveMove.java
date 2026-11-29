@@ -4,15 +4,13 @@ import fr.hugman.mubble.platformer.sim.MoveContext;
 import net.minecraft.world.entity.Pose;
 
 /**
- * Action during a ground pound: instead of dropping, a forward lunge, body
- * flat, once per airtime. The landing rolls out of it, see {@link RolloutMove}.
+ * Action during a ground pound: a forward lunge, body flat, once per airtime, which lands into a
+ * {@link RolloutMove}.
  */
 public class DiveMove extends PlatformerMove {
-    /** Speed the dive lunges at, unless the player already goes faster. */
+    /** Unless the player already goes faster. */
     public static final MoveParam SPEED = MoveParam.speed("speed", 0.5D);
-    /** Upward speed the lunge starts with. */
     public static final MoveParam LIFT = MoveParam.speed("lift", 0.25D);
-    /** Scale of the air control during the dive. */
     public static final MoveParam AIR_CONTROL = MoveParam.factor("air_control", 0.3D);
 
     public DiveMove(Properties properties) {

@@ -34,13 +34,9 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Plays the platformer animations on players.
- * <p>
- * Every player gets a track following its move: its own client reads the predicted state, everyone
- * else reads the move synced with the entity. The limbs are animated by the vanilla keyframe API in
- * {@code setupAnim}, the whole body by a rotation of the pose stack in the renderer, the way vanilla
- * turns a swimming or gliding player. Outside a platformer move the render state carries
- * {@link PlatformerRenderData#NONE} and nothing here touches the model.
+ * Plays the platformer animations on players: the limbs through the vanilla keyframe API, the whole
+ * body through the pose stack. The local player follows its predicted state, others their synced
+ * move.
  */
 @Environment(EnvType.CLIENT)
 public final class PlatformerPlayerAnimator {
@@ -49,7 +45,6 @@ public final class PlatformerPlayerAnimator {
     private static final Map<Player, Track> TRACKS = new WeakHashMap<>();
     private static final Map<ModelPart, Map<Identifier, Baked>> BAKED = new WeakHashMap<>();
     private static final Map<Identifier, KeyframeAnimation> BAKED_BODIES = new HashMap<>();
-    /** How long the model takes to ease back into the vanilla pose when the platformer animations stop, in seconds. */
     private static final float BLEND_OUT_SECONDS = 0.15F;
 
     private PlatformerPlayerAnimator() {
@@ -63,24 +58,20 @@ public final class PlatformerPlayerAnimator {
         final AnimationState state = new AnimationState();
         @Nullable
         PlatformerAnimation animation;
-        /** Whether the animation plays on after the end of its move, until its own end. */
         boolean lingering;
-        /** The animation the model eases out of, {@code null} for the vanilla pose, and when it started. */
+        /** Null for the vanilla pose. */
         @Nullable
         PlatformerAnimation previous;
         final AnimationState previousState = new AnimationState();
         /**
-         * The quarter turn the body takes for an animation played side on, from the way the move faces
-         * it, in degrees; {@link Float#NaN} until the first frame decides it, from the camera of that
-         * frame, after which it holds for the whole animation. Then the same for the animation the
-         * model eases out of.
+         * The side-on turn of the body, decided by the first frame from its camera and held for the
+         * whole animation; NaN until then.
          */
         float turn;
         float previousTurn;
         long blendStart;
         float blendSeconds;
 
-        /** Whether a lingering animation reached its end, past which it would hold its last pose for good. */
         boolean lingeredOut(Player player) {
             return this.lingering && this.animation != null && this.state.getTimeInMillis(player.tickCount) >= this.animation.lengthInSeconds() * 1000.0F;
         }
@@ -89,7 +80,6 @@ public final class PlatformerPlayerAnimator {
             this.play(null, 0);
         }
 
-        /** Plays {@code next} from now on, easing into it from the pose the model has. */
         void play(@Nullable PlatformerAnimation next, int tickCount) {
             if (this.animation != null || next != null) {
                 this.previous = this.animation == null ? null : this.animation.turned(this.decidedTurn());
@@ -112,7 +102,6 @@ public final class PlatformerPlayerAnimator {
             return Float.isNaN(this.turn) ? 0.0F : this.turn;
         }
 
-        /** How far the model is into the animation it plays, eased in and out, from 0 to 1. */
         float weight() {
             if (this.blendSeconds <= 0.0F) {
                 return 1.0F;
@@ -122,7 +111,6 @@ public final class PlatformerPlayerAnimator {
         }
     }
 
-    /** A limb animation baked against one model, with the parts it moves. */
     private record Baked(KeyframeAnimation animation, List<ModelPart> parts) {
         void play(AnimationState state, float ageInTicks) {
             for (var part : this.parts) {
@@ -137,15 +125,11 @@ public final class PlatformerPlayerAnimator {
         BAKED_BODIES.clear();
     }
 
-    /** Called after every predicted step of the player of this client. */
     public static void onLocalStep(Player player, PlatformerState state) {
         update(player, state.move, state.moveSeq);
     }
 
-    /**
-     * Called every client tick: follows the synced move of every other player, and plays its cues,
-     * since only its own client simulated it.
-     */
+    /** Other players were not simulated here, so their cues are played from their synced move. */
     public static void tickRemotePlayers(Minecraft minecraft) {
         var level = minecraft.level;
         if (level == null) {
@@ -170,7 +154,6 @@ public final class PlatformerPlayerAnimator {
         }
     }
 
-    /** @return whether the move changed */
     private static boolean update(Player player, @Nullable PlatformerMove move, int seq) {
         var track = TRACKS.computeIfAbsent(player, p -> new Track());
         if (move == track.move && seq == track.seq) {
@@ -198,7 +181,6 @@ public final class PlatformerPlayerAnimator {
         return PlatformerAnimations.get(id).orElse(null);
     }
 
-    /** The animation {@code player} plays, for the debug HUD. */
     public static String describe(Player player) {
         var track = TRACKS.get(player);
         if (track == null) {
@@ -213,7 +195,6 @@ public final class PlatformerPlayerAnimator {
         return track.animation.turned(track.decidedTurn()).id() + turn + (track.lingering ? " (lingering)" : "") + String.format(java.util.Locale.ROOT, " %.2fs", track.state.getTimeInMillis(player.tickCount) / 1000.0F) + blend;
     }
 
-    /** What the render state of {@code player} carries this frame. */
     public static PlatformerRenderData renderData(Player player) {
         boolean local = player == Minecraft.getInstance().player;
         boolean active = local ? PlatformerController.of(player).isDriving() : ((PlatformerPlayer) player).mubble$platformerVisual().isActive();
@@ -249,7 +230,6 @@ public final class PlatformerPlayerAnimator {
         return new PlatformerRenderData(animation, state, previous, previousState, weight, turn);
     }
 
-    /** The yaw from the camera of this client to {@code player}, the way the camera sees it. */
     private static float viewYaw(Player player) {
         var camera = Minecraft.getInstance().gameRenderer.mainCamera();
         var position = camera.position();
@@ -263,9 +243,8 @@ public final class PlatformerPlayerAnimator {
     }
 
     /**
-     * Animates the limbs of a humanoid model, once vanilla posed it: the bones the animation drives are
-     * reset to their rest pose, then played. Between two animations, or between an animation and the
-     * vanilla pose, the model is posed both ways and eased from one into the other.
+     * Between two animations, or an animation and the vanilla pose, the model is posed both ways
+     * and eased from one into the other.
      */
     public static void applyLimbs(ModelPart root, PlatformerRenderData data, float ageInTicks) {
         var current = data.animation() == null ? null : baked(root, data.animation());
@@ -300,7 +279,7 @@ public final class PlatformerPlayerAnimator {
         return BAKED.computeIfAbsent(root, r -> new HashMap<>()).computeIfAbsent(animation.id(), id -> bake(root, animation.limbs()));
     }
 
-    /** Bakes {@code definition} against {@code root}, leaving out the bones the model does not have: armor models have fewer than the player. */
+    /** Armor models have fewer bones than the player: the missing ones are left out. */
     private static Baked bake(ModelPart root, AnimationDefinition definition) {
         var lookup = root.createPartLookup();
         var bones = new HashMap<String, List<net.minecraft.client.animation.AnimationChannel>>();
@@ -316,14 +295,7 @@ public final class PlatformerPlayerAnimator {
         return new Baked(filtered.bake(root), List.copyOf(parts));
     }
 
-    /**
-     * Moves the whole body for the frame: turned side on for the animations played so, squashed or
-     * stretched from the feet, turned around the pivot of the animation. Between two animations, the
-     * body eases from the one into the other, a body the animation leaves alone standing as vanilla has
-     * it.
-     *
-     * @return whether the animation drives the whole body, in which case vanilla's own body rotations stay out of it
-     */
+    /** Returns whether the animation moved the body. */
     public static boolean applyBody(PoseStack poseStack, PlatformerRenderData data, float ageInTicks) {
         if (!data.drivesBody()) {
             return false;
@@ -338,7 +310,7 @@ public final class PlatformerPlayerAnimator {
         return true;
     }
 
-    /** {@code angle} brought within half a turn either way, so that easing between two angles goes the short way. */
+    /** So that easing between two angles goes the short way. */
     private static float wrapRadians(float angle) {
         return Mth.wrapDegrees(angle * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
     }
@@ -354,7 +326,6 @@ public final class PlatformerPlayerAnimator {
         return BodyTransform.of(part, animation.pivot());
     }
 
-    /** The pose of model parts, to ease from one pose into another. */
     private record PartTransform(float[] values) {
         private static final int SIZE = 9;
 
@@ -404,8 +375,8 @@ public final class PlatformerPlayerAnimator {
     }
 
     /**
-     * Where the whole body goes for a frame: an offset in model pixels, a squash and stretch from the
-     * feet, and a turn around a pivot in blocks above the feet.
+     * An offset in model pixels, a scale from the feet, and a turn around a pivot in blocks above
+     * the feet.
      */
     private record BodyTransform(Vector3f offset, Vector3f scale, Vector3f rotation, Vector3f pivot) {
         static final BodyTransform IDENTITY = new BodyTransform(new Vector3f(), new Vector3f(1.0F), new Vector3f(), new Vector3f(0.0F, 0.9F, 0.0F));

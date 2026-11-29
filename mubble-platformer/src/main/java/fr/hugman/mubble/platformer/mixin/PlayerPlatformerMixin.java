@@ -23,10 +23,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Plugs the platformer movement layer into the player. Every hook here starts by asking whether the layer
- * drives the movement, and does nothing at all when it does not.
- */
+/** Plugs the platformer layer into the player. Every hook does nothing unless the layer drives. */
 @Mixin(Player.class)
 public abstract class PlayerPlatformerMixin implements PlatformerPlayer {
     @Unique
@@ -82,14 +79,15 @@ public abstract class PlayerPlatformerMixin implements PlatformerPlayer {
     @WrapOperation(method = "updatePlayerPose", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setPose(Lnet/minecraft/world/entity/Pose;)V"))
     private void mubble$platformerPose(Player player, Pose pose, Operation<Void> original) {
         var controller = this.mubble$platformer();
-        // the move decides the pose, rather than what the player does in vanilla terms (swimming, sneaking...)
+        // the move decides the pose, rather than swimming or sneaking
         original.call(player, controller.isDriving() ? controller.state().pose : pose);
     }
 
     @ModifyReturnValue(method = "isStayingOnGroundSurface", at = @At("RETURN"))
     private boolean mubble$platformerEdgeGuard(boolean staying) {
         var controller = this.mubble$platformer();
-        // the edge guard of sneaking only belongs to the crouch: a long jump or a roll must be able to leave the edge
+        // the edge guard of sneaking only belongs to the crouch: a long jump or a roll must be able
+        // to leave the edge
         return controller.isDriving() ? staying && controller.state().move == PlatformerMoves.CROUCH : staying;
     }
 }

@@ -13,9 +13,7 @@ import fr.hugman.mubble.platformer.move.MoveSettings;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Profiles built in code, for the tests that have no data pack to read the shipped ones from.
- */
+/** Profiles built in code, for the tests that have no data pack to read them from. */
 public final class PlatformerTestProfiles {
     private PlatformerTestProfiles() {
     }

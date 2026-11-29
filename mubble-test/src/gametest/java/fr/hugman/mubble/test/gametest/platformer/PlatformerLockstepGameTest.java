@@ -41,11 +41,8 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The client and the server running the one simulation side by side, over a real connection: the
- * client predicts, the server validates, and vanilla's own move checks stay in the loop.
- * <p>
- * Each test plays one tick of the client per tick of the server, so that what the server does on its
- * own schedule (sending velocity changes, kicking floating players) happens as it would in a game.
+ * The client predicting and the server validating over a real connection, one client tick per
+ * server tick, so that what the server does on its own schedule happens as in a game.
  */
 public class PlatformerLockstepGameTest {
     private static void drive(GameTestHelper helper, PlatformerTestClient client, int ticks, IntConsumer step, Runnable end) {
@@ -56,7 +53,6 @@ public class PlatformerLockstepGameTest {
         return controller.state().move;
     }
 
-    /** A lane walled all around, so that a long routine stays on its floor. */
     private static void walledLane(GameTestHelper helper) {
         PlatformerTestKit.floor(helper);
         var wall = Blocks.STONE.defaultBlockState();
@@ -68,7 +64,6 @@ public class PlatformerLockstepGameTest {
         PlatformerTestKit.fill(helper, new BlockPos(1, 1, 20), new BlockPos(8, 1, 21), wall);
     }
 
-    /** A bit of everything: runs, jump chains, long jumps, rolls, skids, backflips, ground pounds, dives. */
     private static List<PlatformerInputFrame> routine() {
         var f = new PlatformerTestKit.Frames();
         var out = new ArrayList<PlatformerInputFrame>();
@@ -268,7 +263,7 @@ public class PlatformerLockstepGameTest {
 
     /**
      * A jump cut short by a ceiling goes through: the server moves its player up into the block as
-     * the client did, which is what bumps the blocks of Super Mario from below.
+     * the client did.
      */
     @GameTest(structure = PlatformerTestKit.LANE, maxTicks = 200)
     public void jumpingIntoABrickBlockBumpsIt(GameTestHelper helper) {
@@ -339,8 +334,8 @@ public class PlatformerLockstepGameTest {
             var moved = client.self().position().subtract(before);
             fastest[0] = Math.max(fastest[0], moved.horizontalDistance());
             if (t == 10) {
-                // the server pushes the player, the way a launcher block or an explosion would: during
-                // its own tick, after the packets of the player were handled
+                // the server pushes the player during its own tick, as a launcher or an explosion
+                // would
                 client.server().setDeltaMovement(0.0D, 0.5D, launch);
                 client.server().hurtMarked = true;
             }
@@ -351,7 +346,6 @@ public class PlatformerLockstepGameTest {
         });
     }
 
-    /** Up an inside corner of steps from right against it, one vault after the other, with nothing sent back. */
     @GameTest(structure = PlatformerTestKit.LANE, maxTicks = 200)
     public void climbingACornerOfStepsIsNotPulledBack(GameTestHelper helper) {
         PlatformerMovementGameTest.corner(helper);
@@ -405,9 +399,8 @@ public class PlatformerLockstepGameTest {
     }
 
     /**
-     * What a game client sends: a view that turned round more than once without ever wrapping, and a
-     * stick that rotating it by the view left a rounding past full tilt. The server sanitizes both, and
-     * the client has to have predicted on the very same frame.
+     * What a game client sends: a view that turned round without ever wrapping, and a stick with a
+     * rounding error from the view.
      */
     @GameTest(structure = PlatformerTestKit.LANE, maxTicks = 100)
     public void anUnwrappedViewAndAStickPastFullTiltStayInLockstep(GameTestHelper helper) {
@@ -420,7 +413,7 @@ public class PlatformerLockstepGameTest {
         });
     }
 
-    /** A step standing still where the server has the player has nothing implausible in it: only its number tells it was taken in already. */
+    /** Only its number tells a step was taken in already. */
     private static PlatformerInputPayload standingStill(PlatformerTestClient client, PlatformerInputFrame frame) {
         return new PlatformerInputPayload(frame, client.server().position(), new MoveResult(0.0D, 0.0D, 0.0D, false, false, false), 0L, Optional.empty());
     }
@@ -487,7 +480,9 @@ public class PlatformerLockstepGameTest {
         });
     }
 
-    /** The step a player on the ground may take up a block is not a lift a player in the air can claim every tick. */
+    /**
+     * Stepping up a block from the ground is not a lift a player in the air can claim every tick.
+     */
     @GameTest(structure = PlatformerTestKit.LANE, maxTicks = 100)
     public void anAirborneClientLyingUpwardsIsPulledBack(GameTestHelper helper) {
         PlatformerTestKit.floor(helper);
@@ -506,7 +501,6 @@ public class PlatformerLockstepGameTest {
         });
     }
 
-    /** Pushes small enough to come from the world are taken in, but not one every tick for ever. */
     @GameTest(structure = PlatformerTestKit.LANE, maxTicks = 100)
     public void aClientStackingSmallPushesIsPulledBack(GameTestHelper helper) {
         PlatformerTestKit.floor(helper);

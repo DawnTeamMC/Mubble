@@ -4,16 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 /**
- * The physics block of a profile: everything the moves share.
- * <p>
- * Speeds are in blocks per tick, durations in ticks, at the usual 20 ticks per second.
+ * The physics block of a profile. Speeds are in blocks per tick, durations in ticks.
  *
- * @param ground        locomotion on the ground
- * @param air           horizontal control in the air
- * @param gravity       vertical motion
- * @param slope         how stairs, slabs and step-downs are read as slopes
- * @param bounce        how high landings bounce off the blocks and players vanilla makes bouncy
- * @param safetyCeiling the speed nothing may exceed, enforced again by the server validator
+ * @param safetyCeiling the speed nothing may exceed, enforced again by the server
  */
 public record PlatformerPhysics(Ground ground, Air air, Gravity gravity, Slope slope, Bounce bounce, double safetyCeiling) {
     public static final Codec<PlatformerPhysics> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -26,17 +19,9 @@ public record PlatformerPhysics(Ground ground, Air air, Gravity gravity, Slope s
     ).apply(instance, PlatformerPhysics::new));
 
     /**
-     * @param walkSpeed          top speed when running is not available, or when an analog stick is
-     *                           only tilted a little
-     * @param runSpeed           top speed input can reach; the value the profile gives {@code mubble:platformer_run_speed}
-     * @param accelTicks         ticks from standing still to the run speed, on a normal block
-     * @param decelTicks         ticks from the run speed to a stop once the stick is released
-     * @param turnSpeed          how fast the run turns towards the stick at full speed, in degrees per tick
-     * @param overCapDrag        what speed above the run speed keeps each tick on the ground
+     * @param overCapDrag what speed above the run speed keeps each tick on the ground
      * @param analogRunThreshold stick tilt above which an analog stick runs rather than walks
-     * @param stickDeadzone      stick tilt below which the stick counts as released
-     * @param minGrip            the least grip a slippery block leaves, as a share of the grip of a
-     *                           plain block: blue ice still lets the stick steer that much
+     * @param minGrip the least grip a slippery block leaves, as a share of a plain block's
      */
     public record Ground(double walkSpeed, double runSpeed, double accelTicks, double decelTicks, double turnSpeed,
                          double overCapDrag, double analogRunThreshold, double stickDeadzone, double minGrip) {
@@ -54,13 +39,7 @@ public record PlatformerPhysics(Ground ground, Air air, Gravity gravity, Slope s
     }
 
     /**
-     * @param drag       what horizontal speed keeps each tick in the air; the value the profile gives
-     *                   {@code mubble:platformer_air_drag}
-     * @param control    how strongly the stick steers in the air; the value the profile gives
-     *                   {@code mubble:platformer_air_control}
-     * @param accelTicks ticks from standing still to the run speed in the air, at full control
-     * @param turnSpeed  how fast the velocity turns towards the stick, in degrees per tick at full control
-     * @param brake      speed lost per tick while the stick points against the velocity
+     * @param brake speed lost per tick while the stick points against the velocity
      */
     public record Air(double drag, double control, double accelTicks, double turnSpeed, double brake) {
         public static final Codec<Air> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -73,17 +52,9 @@ public record PlatformerPhysics(Ground ground, Air air, Gravity gravity, Slope s
     }
 
     /**
-     * @param baseGravity          gravity of the states that are not a jump (falling off a ledge,
-     *                             walking), at the default value of the vanilla gravity attribute
-     * @param fallMultiplier       how much heavier gravity gets once going down
-     * @param apexHangMultiplier   what is left of gravity just after the apex, as long as jump is held
-     * @param apexHangThreshold    downward speed under which the apex hang applies
-     * @param releaseCut           what upward speed keeps when jump is released early
-     * @param terminalVelocity     the fastest fall, at the default value of the vanilla gravity attribute:
-     *                             it goes with gravity like vanilla's, which is how slow falling slows
-     *                             the fall down
-     * @param jumpHeightMultiplier scale of every jump height; the value the profile gives
-     *                             {@code mubble:platformer_jump_height}
+     * @param apexHangMultiplier what is left of gravity just past the apex, while jump is held
+     * @param releaseCut what upward speed keeps when jump is released early
+     * @param terminalVelocity at the default gravity, which it scales with as vanilla's does
      */
     public record Gravity(double baseGravity, double fallMultiplier, double apexHangMultiplier, double apexHangThreshold,
                           double releaseCut, double terminalVelocity, double jumpHeightMultiplier) {
@@ -99,8 +70,8 @@ public record PlatformerPhysics(Ground ground, Air air, Gravity gravity, Slope s
     }
 
     /**
-     * @param windowTicks how many ticks the effective slope is measured over
-     * @param snapDown    the deepest step-down the moves that hug the ground stay on, in blocks
+     * @param windowTicks how many ticks the slope is measured over
+     * @param snapDown the deepest step down the moves that hug the ground stay on
      */
     public record Slope(int windowTicks, double snapDown) {
         public static final Codec<Slope> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -110,11 +81,8 @@ public record PlatformerPhysics(Ground ground, Air air, Gravity gravity, Slope s
     }
 
     /**
-     * @param height           height of the bounce off a fully bouncy block, such as slime; less
-     *                          bouncy ones, a bed, bounce as much lower as their restitution says
-     * @param ticksToApex      ticks it takes to reach it
-     * @param groundPoundHeight height of the bounce when landing a ground pound on it
-     * @param minFallSpeed     landings slower than this do not bounce
+     * @param height of a bounce off a fully bouncy block, such as slime; others bounce as much
+     *     lower as their restitution says
      */
     public record Bounce(double height, double ticksToApex, double groundPoundHeight, double minFallSpeed) {
         public static final Codec<Bounce> CODEC = RecordCodecBuilder.create(instance -> instance.group(

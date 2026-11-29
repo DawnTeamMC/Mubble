@@ -11,10 +11,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 /**
- * The sounds of the platformer moves, one per cue of the shipped profiles.
+ * The sounds of the platformer moves.
  * <p>
- * TODO: give these sounds their files. They are defined, and the cues play them, but no {@code .ogg}
- *  ships yet: until then they play nothing, see the sounds provider of the datagen.
+ * TODO: add their files. They are defined and the cues play them, but no {@code .ogg} ships yet, so
+ * they play nothing (see the datagen sounds provider).
  */
 public final class PlatformerSounds {
     private static final List<Holder.Reference<SoundEvent>> ALL = new ArrayList<>();
@@ -45,7 +45,6 @@ public final class PlatformerSounds {
     private PlatformerSounds() {
     }
 
-    /** Every platformer sound, in the order they are declared. */
     public static List<Holder.Reference<SoundEvent>> all() {
         return Collections.unmodifiableList(ALL);
     }

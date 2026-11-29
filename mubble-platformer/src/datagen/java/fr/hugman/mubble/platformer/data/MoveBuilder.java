@@ -12,8 +12,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Builds the settings of one move of a shipped profile. Every parameter of the move is written out,
- * starting from its default: the files are meant to be read and copied by data pack authors.
+ * Writes every parameter of a move out, defaults included, so that data pack authors can read and
+ * copy the files.
  */
 public final class MoveBuilder {
     private final PlatformerMove move;

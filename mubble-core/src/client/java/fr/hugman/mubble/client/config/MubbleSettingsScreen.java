@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.network.chat.Component;
 
-/** The settings of Mubble and of its modules, one section each, see {@link MubbleSettings}. */
 @Environment(EnvType.CLIENT)
 public class MubbleSettingsScreen extends OptionsSubScreen {
     public MubbleSettingsScreen(Screen lastScreen) {

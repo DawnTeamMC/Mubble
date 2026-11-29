@@ -16,19 +16,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 
-/**
- * Resolves the sources of a player into their {@link ResolvedAccess}.
- * <p>
- * Per move, the strongest mode any source gives wins: {@code deny > force > enable}, {@code enable}
- * only counting for an owned move. The active profile is the one declared by the source with the
- * highest priority, ties going to the source whose id sorts last. The same function runs on both
- * sides, from the same synced data, so that both agree on what the player can do.
- */
+/** Resolves the sources of a player into their {@link ResolvedAccess}. */
 public final class PlatformerAccess {
     private PlatformerAccess() {
     }
 
-    /** Everything that counts for {@code player} right now: their stored sources and their equipment. */
     public static ResolvedAccess of(Player player) {
         var sources = new ArrayList<>(PlatformerSources.get(player).sources());
         sources.addAll(equipmentSources(player));
@@ -56,10 +48,6 @@ public final class PlatformerAccess {
         return new ResolvedAccess(profile, Map.copyOf(modes), unlocks, List.copyOf(counting));
     }
 
-    /**
-     * The sources the equipment of {@code player} makes: one per item carrying the
-     * {@code mubble:platformer_movement} component in a slot it accepts.
-     */
     public static List<PlatformerSource> equipmentSources(Player player) {
         List<PlatformerSource> sources = null;
         for (EquipmentSlot slot : EquipmentSlot.VALUES) {

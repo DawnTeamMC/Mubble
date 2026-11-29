@@ -12,18 +12,14 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * When the orbit camera aims over the shoulder rather than framing the player: as long as they hold
- * a weapon that shoots where the view points (a bow, a crossbow, a trident, or an item of
- * {@link PlatformerItemTags#AIMS_WHILE_HELD}), not only while it charges, so that shooting several times
- * in a row keeps the camera where it is, or have a power-up that shoots, as the fire flower does (see
- * {@link PowerUp#aims()}). The camera then sits close behind the right shoulder, and using the weapon
- * turns the body to face the crosshair.
+ * Whether the orbit camera aims over the shoulder: as long as a weapon that aims is held, not only
+ * while it charges, so that shots in a row keep the camera still, or the power-up aims (see
+ * {@link PowerUp#aims()}).
  */
 public final class PlatformerShoulder {
     private PlatformerShoulder() {
     }
 
-    /** Whether {@code entity} aims over the shoulder right now: a weapon that aims is in either hand, or its power-up aims. */
     public static boolean aims(LivingEntity entity) {
         if (entity instanceof PowerUpHolder holder && holder.getPowerUp().map(powerUp -> powerUp.value().aims()).orElse(false)) {
             return true;
@@ -36,10 +32,6 @@ public final class PlatformerShoulder {
         return false;
     }
 
-    /**
-     * Whether holding {@code stack} aims: its use draws a bow, loads a crossbow or raises a trident,
-     * or it is an item of {@link PlatformerItemTags#AIMS_WHILE_HELD}.
-     */
     public static boolean aimsWith(ItemStack stack) {
         if (stack.is(PlatformerItemTags.AIMS_WHILE_HELD)) {
             return true;
@@ -48,7 +40,7 @@ public final class PlatformerShoulder {
         return animation == ItemUseAnimation.BOW || animation == ItemUseAnimation.CROSSBOW || animation == ItemUseAnimation.TRIDENT;
     }
 
-    /** The rotation that looks from {@code eye} at {@code target}, as vanilla's {@code Entity.lookAt}: pitch in x, yaw in y. */
+    /** As vanilla's {@code Entity.lookAt}: pitch in x, yaw in y. */
     public static Vec2 lookAt(Vec3 eye, Vec3 target) {
         double dx = target.x - eye.x;
         double dy = target.y - eye.y;

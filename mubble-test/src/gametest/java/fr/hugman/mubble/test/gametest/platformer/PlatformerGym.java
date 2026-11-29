@@ -11,17 +11,11 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The movement gym: labelled lanes measuring every number of the default profile, which
- * {@link PlatformerGymGameTest} runs flat out.
- * <p>
- * Each lane runs along +x from its start, a sign at its start telling what it measures. Lanes are 6
- * blocks apart along +z. The figures are the ones of {@code mubble:trial}: a jump of 2.2 blocks
- * clears a 2 block wall but not a 3 block one, a double jump clears 3, and so on.
+ * Labelled lanes measuring the numbers of {@code mubble:trial}, which {@link PlatformerGymGameTest}
+ * runs flat out: a jump of 2.2 blocks clears a 2 block wall but not a 3 block one, and so on.
  */
 public final class PlatformerGym {
-    /** Blocks between two lanes. */
     public static final int LANE_SPACING = 6;
-    /** How wide a lane is. */
     public static final int LANE_WIDTH = 4;
     public static final int LENGTH = 64;
 
@@ -32,7 +26,6 @@ public final class PlatformerGym {
     private PlatformerGym() {
     }
 
-    /** Every lane, in the order they are laid out along +z. */
     public enum Lane {
         GAPS("Gaps", "2 to 8 blocks"),
         WALLS("Walls", "2 to 6 high"),
@@ -52,7 +45,6 @@ public final class PlatformerGym {
             this.detail = detail;
         }
 
-        /** Where the lane starts, relative to the origin of the gym. */
         public BlockPos start(BlockPos origin) {
             return origin.offset(0, 0, this.ordinal() * LANE_SPACING);
         }
@@ -64,7 +56,6 @@ public final class PlatformerGym {
         }
     }
 
-    /** Builds one lane, floor included, clearing the space above it. */
     public static void build(ServerLevel level, BlockPos origin, Lane lane) {
         var start = lane.start(origin);
         fill(level, start.offset(-2, 0, 0), start.offset(LENGTH, 14, LANE_WIDTH - 1), Blocks.AIR.defaultBlockState());

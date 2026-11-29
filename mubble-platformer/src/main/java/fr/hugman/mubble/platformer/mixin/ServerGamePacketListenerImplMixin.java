@@ -16,16 +16,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hands two of the vanilla movement checks over to the platformer validator, for the packets a validated
- * step announced and those only: "moved too quickly" and the floating kick. Every other packet, and
- * every other player, goes through vanilla untouched.
+ * Hands "moved too quickly" and the floating kick over to the validator, for the packets a
+ * validated step announced only.
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerImplMixin {
     @Shadow
     public ServerPlayer player;
 
-    /** Whether the move packet being handled was announced by a validated platformer step. */
     @Unique
     private boolean mubble$vouched;
 
@@ -41,7 +39,8 @@ public abstract class ServerGamePacketListenerImplMixin {
             controller.validation().vouched = false;
             return;
         }
-        // a mismatch sends the player back, after which vanilla ignores the packet while it waits for the teleport to be accepted
+        // a mismatch sends the player back, and vanilla ignores the packet until the teleport is
+        // accepted
         this.mubble$vouched = PlatformerValidator.checkMovePacket(this.player, packet.getX(this.player.getX()), packet.getY(this.player.getY()), packet.getZ(this.player.getZ()));
     }
 

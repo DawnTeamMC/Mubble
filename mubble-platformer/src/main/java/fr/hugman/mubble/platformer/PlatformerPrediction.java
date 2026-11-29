@@ -11,34 +11,25 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The predicting half of the lockstep: the client steps the simulation ahead of the server and tells
- * it what it did, then takes the corrections the server sends back.
- * <p>
- * None of this needs the client classes, so that tests can drive a stand-in client through the very
- * same code as the game does.
+ * The predicting half of the lockstep: steps the client ahead of the server and takes its
+ * corrections. Free of client classes, so that tests can drive it.
  */
 public final class PlatformerPrediction {
-    /** Below this, a difference between the velocity written last tick and the one found now is rounding, not a push. */
     private static final double IMPULSE_EPSILON = 1.0E-6D;
 
     private PlatformerPrediction() {
     }
 
-    /**
-     * Steps {@code player} by one tick of {@code frame}, through the collisions of its level.
-     *
-     * @return the step, with the payload that reports it to the server
-     */
     public static Step step(Player player, PlatformerController controller, PlatformerInputFrame input) {
         if (controller.needsReset()) {
             controller.resetFromEntity();
         }
         var state = controller.state();
-        // sanitized as the server sanitizes whatever it receives, so that both step on the same frame, bit for bit
-        // an item in use slows the player down, as in vanilla; the server holds the client to it
+        // sanitized as the server sanitizes what it receives, so that both step on the same frame
         var frame = input.sanitized().slowedFor(player);
 
-        // something outside the simulation set the velocity: knockback, an explosion, a bubble column...
+        // something outside the simulation set the velocity: knockback, an explosion, a bubble
+        // column...
         var velocity = player.getDeltaMovement();
         Optional<Vec3> impulse = Optional.empty();
         if (velocity.distanceToSqr(controller.writtenVelocity()) > IMPULSE_EPSILON * IMPULSE_EPSILON) {
@@ -71,9 +62,8 @@ public final class PlatformerPrediction {
     }
 
     /**
-     * Takes the state of the server as the truth as of the step it names, and replays every step taken
-     * since, with the inputs and results remembered: the server does the same with the inputs still on
-     * their way, so both agree again.
+     * The server's state is the truth as of the step it names: the steps taken since are replayed
+     * on top, as the server does with the inputs still on their way.
      */
     public static void correct(Player player, PlatformerController controller, PlatformerCorrectionPayload payload) {
         if (!controller.isDriving()) {
@@ -104,10 +94,6 @@ public final class PlatformerPrediction {
         controller.setWrittenVelocity(velocity);
     }
 
-    /**
-     * @param context what the simulation made of the tick
-     * @param payload the report of the step to the server
-     */
     public record Step(MoveContext context, PlatformerInputPayload payload) {
     }
 }

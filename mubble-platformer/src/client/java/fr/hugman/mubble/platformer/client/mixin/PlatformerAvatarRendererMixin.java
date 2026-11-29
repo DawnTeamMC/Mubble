@@ -14,9 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Carries the platformer animation of a player into its render state, and moves the whole body for the
- * moves animating it. The data is set on every extraction, to {@link PlatformerRenderData#NONE} outside
- * platformer moves, so that nothing lingers from one frame to the next.
+ * Carries the platformer animation into the render state, and moves the whole body for the moves
+ * animating it.
  */
 @Mixin(AvatarRenderer.class)
 public class PlatformerAvatarRendererMixin {
@@ -36,8 +35,8 @@ public class PlatformerAvatarRendererMixin {
     private void mubble$rotatePlatformerBody(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
         var data = state.getData(PlatformerPlayerAnimator.DATA);
         if (data != null && data.drivesBody()) {
-            // vanilla turned the body the way it faces, and shook it or turned it upside down as it does any
-            // player's, without its swimming tilt, left out on extraction: the whole body of the move goes on top
+            // vanilla turned the body without its swimming tilt, left out on extraction: the whole
+            // body of the move goes on from there
             PlatformerPlayerAnimator.applyBody(poseStack, data, state.ageInTicks);
         }
     }

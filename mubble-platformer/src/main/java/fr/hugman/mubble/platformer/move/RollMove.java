@@ -6,28 +6,18 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Action while crouching on the ground: a low, fast roll, boosted by pressing action again, and
- * gaining speed down any descent. It lasts as long as crouch is held.
- */
 public class RollMove extends PlatformerMove {
-    /** Speed the roll starts at, unless the player already goes faster. */
+    /** Unless the player already goes faster. */
     public static final MoveParam SPEED = MoveParam.speed("speed", 0.6D);
-    /** Speed a boost adds; the value the profile gives {@code mubble:platformer_roll_boost}, which is what the roll reads. */
     public static final MoveParam BOOST = MoveParam.speed("boost", 0.1D);
-    /** How many boosts a roll can take. */
     public static final MoveParam MAX_BOOSTS = MoveParam.of("max_boosts", 3.0D, 0.0D, 64.0D, "count");
-    /** Ticks between two boosts. */
     public static final MoveParam BOOST_COOLDOWN = MoveParam.ticks("boost_cooldown_ticks", 4.0D);
-    /** Speed lost every tick on flat ground. */
     public static final MoveParam DECEL = MoveParam.speed("decel", 0.004D);
-    /** Speed below which the roll stops into a crouch. */
     public static final MoveParam MIN_SPEED = MoveParam.speed("min_speed", 0.15D);
-    /** How fast the stick steers the roll, in degrees per tick. */
     public static final MoveParam TURN_SPEED = MoveParam.degrees("turn_speed", 8.0D);
     /** Speed gained per block of step-down, see {@link MoveContext#hugGround}. */
     public static final MoveParam SLOPE_GAIN = MoveParam.factor("slope_gain", 0.12D);
-    /** The highest step a roll gets onto without stopping, in blocks: a roll goes up a hill of full blocks. */
+    /** A roll goes up a hill of full blocks. */
     public static final MoveParam CLIMB_HEIGHT = MoveParam.blocks("climb_height", 1.0D);
 
     public RollMove(Properties properties) {
@@ -46,7 +36,6 @@ public class RollMove extends PlatformerMove {
         float yaw = ctx.hasStick() ? ctx.stickYaw() : (ctx.horizontalSpeed() > 0.05D ? ctx.velocityYaw() : state.facing);
         double speed = ctx.param(this, SPEED);
         if (ctx.previousMove() == PlatformerMoves.GROUND_POUND_LAND) {
-            // the ground pound roll
             speed = Math.max(speed, ctx.param(PlatformerMoves.GROUND_POUND_LAND, GroundPoundLandMove.ROLL_SPEED));
         }
         ctx.setHorizontal(yaw, Math.max(ctx.horizontalSpeed(), speed));

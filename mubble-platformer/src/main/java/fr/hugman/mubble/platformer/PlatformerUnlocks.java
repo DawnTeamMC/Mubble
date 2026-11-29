@@ -14,11 +14,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The moves a player owns, earned through the story.
- * <p>
- * Owning a move grants nothing by itself: it is what lets a source saying {@code enable} about it
- * actually make it available. Unlocks are kept by key, so that a move missing from a later version of
- * the game is simply ignored rather than lost.
+ * The moves a player owns. Kept by key, so that a move missing from a later version is ignored
+ * rather than lost.
  */
 public record PlatformerUnlocks(Set<ResourceKey<PlatformerMove>> moves) {
     public static final PlatformerUnlocks NONE = new PlatformerUnlocks(Set.of());
@@ -36,7 +33,6 @@ public record PlatformerUnlocks(Set<ResourceKey<PlatformerMove>> moves) {
         return this.moves.contains(move.accessRoot().key());
     }
 
-    /** Unlocks every move {@code selector} covers. */
     public static int unlock(Player player, MoveSelector selector) {
         var moves = new HashSet<>(get(player).moves);
         int before = moves.size();
@@ -45,7 +41,6 @@ public record PlatformerUnlocks(Set<ResourceKey<PlatformerMove>> moves) {
         return moves.size() - before;
     }
 
-    /** Takes back every move {@code selector} covers. */
     public static int lock(Player player, MoveSelector selector) {
         var moves = new HashSet<>(get(player).moves);
         int before = moves.size();

@@ -26,8 +26,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * The animations the client ships, read the way the client reads them: a broken file would only show
- * as a player frozen mid-move, so they are checked here instead.
+ * The shipped animations, read the way the client reads them: a broken file would only show as a
+ * player frozen mid-move.
  */
 public class PlatformerAnimationDataTest {
     /** The moves vanilla animates well enough on its own. */
@@ -216,7 +216,7 @@ public class PlatformerAnimationDataTest {
         }
     }
 
-    /** How much a player facing {@code facing} looks the way a camera looking towards {@code view} does: -1 when it faces the camera. */
+    /** -1 when the player faces the camera. */
     private static float facingDotView(float facing, float view) {
         return (float) Math.cos(Math.toRadians(facing - view));
     }

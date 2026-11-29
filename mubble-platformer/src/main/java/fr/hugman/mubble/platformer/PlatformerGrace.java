@@ -4,23 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 /**
- * The grace mechanics of a profile: everything that makes the controller work for the player.
+ * The grace mechanics of a profile.
  *
- * @param coyoteTicks           ticks a jump is still accepted after walking off a ledge; the base
- *                              value of {@code mubble:platformer_coyote_ticks}
- * @param jumpBufferMs          how long a jump pressed in the air is remembered for the landing, in
- *                              milliseconds
- * @param actionBufferMs        how long an action press is remembered, in milliseconds
- * @param chainWindowTicks      ticks after a landing during which the next jump chains into a
- *                              double or triple jump
- * @param ledgeMagnetism        how far a grabbable edge pulls the player in, in blocks
- * @param ledgeFacingDot        how squarely the player has to face a ledge to grab it, as the cosine
- *                              of the largest angle allowed
- * @param ledgeRegrabTicks      ticks after letting go of a ledge before it can be grabbed again
- * @param cornerCorrection      how far the player is nudged around a corner on a head bonk or a
- *                              ledge clip, in blocks
- * @param wallJumpLeniencyTicks ticks a wall jump is still accepted after leaving the wall
- * @param landingLagTicks       ticks of the landing state, which every move can cancel anyway
+ * @param ledgeFacingDot how squarely the player has to face a ledge, as the cosine of the largest
+ *     angle allowed
+ * @param landingLagTicks ticks of the landing state, which every move can cancel anyway
  */
 public record PlatformerGrace(
         int coyoteTicks,

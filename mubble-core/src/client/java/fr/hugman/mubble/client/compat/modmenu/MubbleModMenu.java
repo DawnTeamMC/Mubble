@@ -9,7 +9,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-/** The settings of Mubble in Mod Menu: one screen, opened from Mubble and from every module adding to it. */
+/** Opens the settings of Mubble from its entry and from every module adding to it. */
 @Environment(EnvType.CLIENT)
 public final class MubbleModMenu implements ModMenuApi {
     @Override

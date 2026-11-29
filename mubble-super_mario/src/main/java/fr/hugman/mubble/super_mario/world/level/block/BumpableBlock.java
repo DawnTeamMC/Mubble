@@ -207,10 +207,7 @@ public class BumpableBlock extends BaseEntityBlock implements HittableBlock {
         });
     }
 
-    /**
-     * Pounded from above, the block bumps as if hit from below: it pops up, and what it holds comes
-     * out of its top, where the one pounding it stands. A block that breaks lets them fall through.
-     */
+    /** Bumps as if hit from below, but what it holds comes out of its top, where the pounder stands. */
     @Override
     public void onPounded(Level level, BlockState state, BlockPos pos, Entity entity) {
         this.onHit(level, state, entity, new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.DOWN, pos, false));

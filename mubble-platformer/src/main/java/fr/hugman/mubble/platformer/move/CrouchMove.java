@@ -5,11 +5,10 @@ import net.minecraft.world.entity.Pose;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The vanilla crouch: slow, low, careful at edges. Crouching at speed slides to a stop first, which
- * is when a jump turns into a long jump.
+ * The vanilla crouch. Crouching at speed slides to a stop first, which is when a jump is a long
+ * jump.
  */
 public class CrouchMove extends PlatformerMove {
-    /** Ticks a crouch started at the run speed takes to slide to a stop. */
     public static final MoveParam SLIDE_TICKS = MoveParam.ticks("slide_ticks", 12.0D);
 
     public CrouchMove(Properties properties) {

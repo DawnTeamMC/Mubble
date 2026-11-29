@@ -12,13 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Keeps the platformer input of a tick in front of the vanilla move packet of the same tick.
- * <p>
- * Custom payloads are normally handed to the server thread as tasks, which it runs whenever it waits
- * for the next tick, while vanilla packets wait for the start of the tick in a queue of their own: a
- * burst of two ticks would be validated in the wrong order. Platformer inputs are put in the vanilla
- * queue instead, right where they arrived, so that every step is validated just before the move
- * packet it announces.
+ * Keeps the platformer input of a tick in front of the vanilla move packet it announces. Custom
+ * payloads run as tasks whenever the server waits, while vanilla packets wait in a queue for the
+ * tick: a burst of two ticks would be validated in the wrong order.
  */
 @Mixin(ServerboundCustomPayloadPacket.class)
 public class ServerboundCustomPayloadPacketMixin {

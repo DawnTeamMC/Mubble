@@ -15,10 +15,6 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.resource.v1.DataResourceLoader;
 
-/**
- * The platformer movement layer: Super Mario styled moves, a camera that orbits the player and a server
- * that checks every step. Its content lives in the {@code mubble} namespace, next to the core's.
- */
 public class MubblePlatformer implements ModInitializer {
     public static final String MOD_ID = "mubble_platformer";
 

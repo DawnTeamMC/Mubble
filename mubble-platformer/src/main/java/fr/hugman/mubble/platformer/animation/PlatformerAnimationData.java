@@ -19,44 +19,13 @@ import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
 /**
- * A platformer animation as authored, read from {@code assets/<namespace>/animations/platformer/<move>.json}.
- * The client turns it into vanilla keyframe animations; this side of it only reads and checks the
- * file, so that the files can be checked without a client.
- * <p>
- * The format:
- * <pre>{@code
- * {
- *   "length": 0.6,            // seconds
- *   "loop": false,
- *   "linger": false,          // keeps playing after the move ends, until its length is reached
- *   "blend_in": 0.12,         // seconds the model takes to ease from the pose before into this one
- *   "axes": "java",           // or "bedrock", for numbers exported from Blockbench
- *   "face": "forward",        // or "side_to_camera": side on to the jump, the side looking at the camera
- *   "bones": {                // the parts of the player model: head, hat, body, arms and legs
- *     "right_arm": {
- *       "rotation": { "0.0": [0, 0, 0], "0.3": { "post": [-160, 0, 20], "easing": "out_back" } }
- *     }
- *   },
- *   "body": {                 // the whole body, turned around the pivot (in blocks from the feet)
- *     "pivot": [0, 0.9, 0],
- *     "rotation": [{ "time": 0.0, "value": [0, 0, 0] }, { "time": 0.6, "value": [-360, 0, 0], "easing": "in_out_sine" }],
- *     "scale": { "0.0": [1, 1, 1], "0.1": [1.15, 0.8, 1.15] }   // squash and stretch, from the feet
- *   }
- * }
- * }</pre>
- * Rotations are in degrees, positions in pixels, scales as factors. A channel is a list of
- * {@code {time, value}}, an object keyed by time, or a single value held all along; a keyframe value is
- * a vector, or an object with {@code post}, an optional {@code pre}, an optional {@code lerp_mode}
- * ({@code linear} or {@code catmullrom}) and an optional {@code easing}, which shapes the way to that
- * keyframe: any of vanilla's easing types ({@code in_sine}, {@code out_back}, {@code in_out_cubic},
- * {@code out_bounce}, {@code out_elastic}...), or {@code {"cubic_bezier": [x1, y1, x2, y2]}}.
+ * A platformer animation as authored, read and checked here so that files can be checked without a
+ * client. The format is on the Resource packs page of the wiki.
  */
 public record PlatformerAnimationData(float length, boolean loop, boolean linger, float blendIn, boolean bedrock, Facing face,
                                   Map<String, Map<Target, List<Frame>>> bones, Optional<Map<Target, List<Frame>>> body, Vector3f pivot) {
-    /** The bones a player model has, and so the only ones an animation may name. */
     public static final Set<String> PLAYER_BONES = Set.of("head", "hat", "body", "right_arm", "left_arm", "right_leg", "left_leg");
     private static final Vector3f DEFAULT_PIVOT = new Vector3f(0.0F, 0.9F, 0.0F);
-    /** How long the model takes by default to ease from the pose before into an animation, in seconds. */
     public static final float DEFAULT_BLEND_IN = 0.12F;
 
     public enum Target {
@@ -71,15 +40,11 @@ public record PlatformerAnimationData(float length, boolean loop, boolean linger
         }
     }
 
-    /** Which way the body faces while the animation plays, next to the way the move faces it. */
     public enum Facing {
-        /** The way the move faces it. */
         FORWARD("forward"),
         /**
-         * A quarter turn either way, side on to where the player goes, so that a cartwheel turns in the
-         * plane of its own path; of the two sides, the one that looks at the camera of whoever watches.
-         * The animation is authored for a player going towards its left, and plays mirrored when the
-         * player turns the other way, to go towards its right.
+         * Side on to the path, the side looking at whoever watches. Authored for a player going
+         * towards its left, and mirrored for one going right.
          */
         SIDE_TO_CAMERA("side_to_camera");
 
@@ -100,23 +65,15 @@ public record PlatformerAnimationData(float length, boolean loop, boolean linger
     }
 
     /**
-     * The quarter turn that puts a player going towards {@code travelYaw} side on to its path, looking
-     * at a camera that sees it towards {@code viewYaw}, the yaw from the camera to the player: a player
-     * crossing the screen faces the camera, one going straight towards it or away from it, which can
-     * only show it a side, always turns the same way.
-     *
-     * @return {@code 90} to turn towards the left of the path, which leaves the path to the left of the
-     * player, or {@code -90} the other way
+     * The quarter turn that puts a player going towards {@code travelYaw} side on to its path,
+     * facing a camera that sees it towards {@code viewYaw}: {@code 90} leaves the path to the left
+     * of the body, {@code -90} to the right.
      */
     public static float sideTurnToCamera(float travelYaw, float viewYaw) {
         // the player faces the camera as much as it can: its front against the line of sight
         return Mth.sin((travelYaw - viewYaw) * Mth.DEG_TO_RAD) >= -1.0E-4F ? 90.0F : -90.0F;
     }
 
-    /**
-     * This animation the other way round, left for right: the bones of each side swap their keyframes,
-     * and everything turning or moving sideways turns or moves the other way.
-     */
     public PlatformerAnimationData mirrored() {
         Map<String, Map<Target, List<Frame>>> bones = new LinkedHashMap<>();
         this.bones.forEach((bone, channels) -> bones.put(mirroredBone(bone), mirrored(channels)));
@@ -143,9 +100,8 @@ public record PlatformerAnimationData(float length, boolean loop, boolean linger
     }
 
     /**
-     * {@code value} seen in a mirror across the middle of the body: a turn around the axis going
-     * sideways stays, the turns around the two others go the other way, a move sideways goes to the
-     * other side. Both kinds of axes flip the same numbers.
+     * A turn around the sideways axis stays, the two others turn the other way, and a move sideways
+     * goes to the other side.
      */
     private static Vector3f mirrored(Vector3f value, Target target) {
         return switch (target) {
@@ -155,10 +111,6 @@ public record PlatformerAnimationData(float length, boolean loop, boolean linger
         };
     }
 
-    /**
-     * @param smooth whether the curve to this keyframe is a Catmull-Rom spline rather than a straight line
-     * @param easing how the way to this keyframe goes over time
-     */
     public record Frame(float time, Vector3f pre, Vector3f post, boolean smooth, EasingType easing) {
     }
 
@@ -235,7 +187,6 @@ public record PlatformerAnimationData(float length, boolean loop, boolean linger
                 frames.add(frame(time, frame.getValue()));
             }
         } else {
-            // a single value held all along
             frames.add(frame(0.0F, element));
         }
         frames.sort(Comparator.comparingDouble(Frame::time));

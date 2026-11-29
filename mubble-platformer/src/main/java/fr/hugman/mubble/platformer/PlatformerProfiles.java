@@ -13,13 +13,9 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.Level;
 
 /**
- * The values profiles currently have.
- * <p>
- * Profiles are a dynamic registry, which the game only reads once per world: a {@code /reload} would
- * not reach them. So on top of the registry, every data reload reads the profile files again into a
- * table of live values, which the server pushes to its clients and both sides look profiles up in
- * first. Editing the numbers of a profile and reloading changes the movement right away; adding a
- * new profile still takes a restart, since the registry is what knows which profiles exist.
+ * The values profiles currently have. A dynamic registry is only read once per world, so every data
+ * reload reads the profile files again into live values, which the server sends to its clients. New
+ * profiles still need a restart.
  */
 public final class PlatformerProfiles {
     private static final Map<ResourceKey<PlatformerProfile>, PlatformerProfile> SERVER = new ConcurrentHashMap<>();
@@ -36,7 +32,6 @@ public final class PlatformerProfiles {
         return level.registryAccess().lookup(PlatformerRegistries.PLATFORMER_PROFILE).flatMap(registry -> registry.getOptional(key));
     }
 
-    /** The live values of the server, which it sends to its clients. */
     public static Map<ResourceKey<PlatformerProfile>, PlatformerProfile> serverValues() {
         return Map.copyOf(SERVER);
     }
@@ -55,7 +50,6 @@ public final class PlatformerProfiles {
         CLIENT.clear();
     }
 
-    /** Reads the profile files again on every data reload. */
     public static final class ReloadListener extends SimpleJsonResourceReloadListener<PlatformerProfile> {
         public ReloadListener(HolderLookup.Provider registries) {
             super(registries, PlatformerProfile.DIRECT_CODEC, PlatformerRegistries.PLATFORMER_PROFILE);

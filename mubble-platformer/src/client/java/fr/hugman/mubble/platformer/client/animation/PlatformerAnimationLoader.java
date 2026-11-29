@@ -27,36 +27,8 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Loads the platformer animations from {@code assets/<namespace>/animations/platformer/<path>.json}, the id
- * of the animation being {@code <namespace>:<path>}: the animation of {@code mubble:backflip} lives in
- * {@code assets/mubble/animations/platformer/backflip.json}. Reloaded with the other resources, F3+T
- * included.
- * <pre>{@code
- * {
- *   "length": 0.6,                       // seconds
- *   "loop": false,
- *   "linger": false,                     // keep playing to the end when the next move has no animation
- *   "blend_in": 0.12,                    // seconds to ease from the pose before into this animation
- *   "axes": "java",                      // "bedrock" for values written the way Bedrock files are
- *   "face": "forward",                   // "side_to_camera": side on to the path, looking at the camera
- *   "bones": {
- *     "right_arm": {
- *       "rotation": { "0.0": [0, 0, 0], "0.3": { "post": [-160, 0, 20], "lerp_mode": "catmullrom", "easing": "out_back" } },
- *       "position": [ { "time": 0.0, "value": [0, 0, 0] } ],
- *       "scale": { "0.0": [1, 1, 1] }
- *     }
- *   },
- *   "body": {                            // the whole body, through the pose stack
- *     "pivot": [0, 0.9, 0],              // blocks above the feet
- *     "rotation": { "0.0": [0, 0, 0], "0.6": [-360, 0, 0] },
- *     "scale": { "0.0": [1, 1, 1], "0.1": [1.15, 0.8, 1.15] }   // squash and stretch, from the feet
- *   }
- * }
- * }</pre>
- * The {@code easing} of a keyframe is any of vanilla's {@link EasingType}s, by name or as a cubic Bézier.
- * Rotations are in degrees, positions in model pixels, scales as factors: the numbers
- * {@link KeyframeAnimations#degreeVec}, {@link KeyframeAnimations#posVec} and
- * {@link KeyframeAnimations#scaleVec} take, which is what Blockbench writes in its Java animations.
+ * Loads the platformer animations from
+ * {@code assets/<namespace>/animations/platformer/<path>.json}, reloaded with the other resources.
  */
 @Environment(EnvType.CLIENT)
 public final class PlatformerAnimationLoader extends SimplePreparableReloadListener<Map<Identifier, PlatformerAnimation>> {
@@ -84,7 +56,6 @@ public final class PlatformerAnimationLoader extends SimplePreparableReloadListe
 
     public static PlatformerAnimation parse(Identifier id, JsonObject json) {
         var data = PlatformerAnimationData.parse(json);
-        // an animation played side on goes either way, and so comes with its mirror image
         var mirror = data.face() == PlatformerAnimationData.Facing.SIDE_TO_CAMERA
                 ? build(id.withPath(path -> path + "/mirrored"), data.mirrored(), null)
                 : null;
@@ -133,7 +104,6 @@ public final class PlatformerAnimationLoader extends SimplePreparableReloadListe
         return new Keyframe(frame.time(), convert(frame.pre(), target, bedrock), convert(frame.post(), target, bedrock), interpolation);
     }
 
-    /** Turns authored numbers into what the animation channels apply. */
     private static Vector3f convert(Vector3f value, PlatformerAnimationData.Target target, boolean bedrock) {
         return switch (target) {
             case ROTATION -> bedrock

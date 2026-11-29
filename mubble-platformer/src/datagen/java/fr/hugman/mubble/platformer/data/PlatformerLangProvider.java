@@ -9,10 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 
-/**
- * The texts of the platformer movement layer, in one language. They are written to a file of their own,
- * in the namespace of the module, so that they never overwrite the texts of the core.
- */
+/** Written to a file of its own, so that it never overwrites the texts of the core. */
 public class PlatformerLangProvider extends FabricLanguageProvider {
     private final int language;
 

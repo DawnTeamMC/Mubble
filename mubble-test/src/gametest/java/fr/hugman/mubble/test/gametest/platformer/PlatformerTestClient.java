@@ -41,13 +41,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A client of the platformer layer, connected to the test server through a real {@link Connection}.
- * <p>
- * The server side is an actual survival {@link ServerPlayer}, placed in the player list like any
- * other: every packet goes through the vanilla handlers, its speed check, its "moved wrongly" check
- * and its floating kick. The client side is a stand-in player stepping the shared simulation through
- * {@link PlatformerPrediction}, the very code the game client runs, and sending what the client would
- * send, in the order it would send it.
+ * A client of the platformer layer, connected through a real {@link Connection} to an actual
+ * survival {@link ServerPlayer}, so that every packet goes through the vanilla handlers and checks.
+ * The client side steps through {@link PlatformerPrediction}, the code the game client runs.
  */
 public final class PlatformerTestClient {
     private final GameTestHelper helper;
@@ -77,20 +73,18 @@ public final class PlatformerTestClient {
     }
 
     /**
-     * Joins the server as a survival player standing at the center of {@code pos}, in structure-relative
-     * coordinates, with every move of {@code profile} forced on both sides, or without the platformer layer
-     * when {@code profile} is {@code null}.
+     * Joins as a survival player standing at the center of {@code pos}, in structure coordinates,
+     * with every move of {@code profile} forced on.
      */
     public static PlatformerTestClient join(GameTestHelper helper, BlockPos pos, @Nullable ResourceKey<PlatformerProfile> profile) {
         return join(helper, Vec3.atBottomCenterOf(pos), profile);
     }
 
-    /** The same as {@link #join(GameTestHelper, BlockPos, ResourceKey)}, standing at {@code position} exactly. */
     public static PlatformerTestClient join(GameTestHelper helper, Vec3 position, @Nullable ResourceKey<PlatformerProfile> profile) {
         var level = helper.getLevel();
         var minecraftServer = level.getServer();
         var uuid = UUID.randomUUID();
-        // at most 16 characters, the limit of a player name, since the commands of the tests resolve the player by name
+        // at most 16 characters: the tests resolve the player by name
         var cookie = CommonListenerCookie.createInitial(new GameProfile(uuid, "plat-" + uuid.toString().substring(0, 8)), false);
         var player = new ServerPlayer(minecraftServer, level, cookie.gameProfile(), cookie.clientInformation());
         var connection = new Connection(PacketFlow.SERVERBOUND);
@@ -114,7 +108,7 @@ public final class PlatformerTestClient {
         return client;
     }
 
-    /** A survival player standing in for the one of the game client, in {@code level}, the way {@link GameTestHelper#makeMockPlayer} makes them. */
+    /** As {@link GameTestHelper#makeMockPlayer} makes them. */
     private static Player mockPlayer(net.minecraft.world.level.Level level) {
         return new Player(level, new GameProfile(UUID.randomUUID(), "plat-client-self")) {
             @Override
@@ -129,12 +123,10 @@ public final class PlatformerTestClient {
         };
     }
 
-    /** The player as the server has it. */
     public ServerPlayer server() {
         return this.server;
     }
 
-    /** The player as the client has it. */
     public Player self() {
         return this.self;
     }
@@ -147,10 +139,7 @@ public final class PlatformerTestClient {
         return PlatformerController.of(this.server);
     }
 
-    /**
-     * One tick of the client then of the connection on the server: the packets of the server are read,
-     * the player steps, the step and the move are sent, and the server ticks the player.
-     */
+    /** One tick of the client, then of the connection on the server. */
     public void tick(PlatformerInputFrame frame) {
         this.receive();
         if (this.kicked) {
@@ -167,17 +156,13 @@ public final class PlatformerTestClient {
     }
 
     /**
-     * One tick of a client lying about its step: it reports, and moves, {@code extraX} blocks further
-     * along x than the simulation took it.
+     * A client lying about its step: it reports, and moves, {@code extraX} blocks further along x
+     * than the simulation took it.
      */
     public void tickTampered(PlatformerInputFrame frame, double extraX) {
         this.tickTampered(frame, new Vec3(extraX, 0.0D, 0.0D));
     }
 
-    /**
-     * One tick of a client lying about its step: it reports, and moves, {@code extra} further than the
-     * simulation took it.
-     */
     public void tickTampered(PlatformerInputFrame frame, Vec3 extra) {
         this.receive();
         if (this.kicked) {
@@ -196,20 +181,18 @@ public final class PlatformerTestClient {
     }
 
     /**
-     * What vanilla does right after the player travelled, as the game client does in {@code aiStep}:
-     * the blocks the step went through, and the one under the player, act on them. Bubble columns,
-     * honey and slime set the velocity there, which the next step reports as an impulse.
+     * What vanilla does right after the player travelled, as the game client does in
+     * {@code aiStep}.
      */
     private void applyEffectsFromBlocks(PlatformerInputPayload step) {
         this.self.applyEffectsFromBlocks(step.from(), this.self.position());
     }
 
-    /** One tick of the player on the server alone, as the connection drives it every game tick. */
     public void tickServer() {
         this.server.connection.tick();
     }
 
-    /** Stands in for a client that does not run the platformer layer: it only reports {@code position}. */
+    /** A client that does not run the platformer layer: it only reports {@code position}. */
     public void tickVanilla(Vec3 position, boolean onGround) {
         this.receive();
         if (this.kicked) {
@@ -221,7 +204,7 @@ public final class PlatformerTestClient {
         this.server.connection.tick();
     }
 
-    /** Sends the position the way the game client does: when it moved, and at least once a second. */
+    /** When it moved, and at least once a second, as the game client does. */
     private void sendPosition() {
         var position = this.self.position();
         this.positionReminder++;
@@ -239,7 +222,6 @@ public final class PlatformerTestClient {
         this.lastHorizontalCollision = horizontalCollision;
     }
 
-    /** Reads every packet the server sent since the last call, acting on the ones a client acts on. */
     public void receive() {
         Object message;
         while ((message = this.channel.readOutbound()) != null) {
@@ -302,9 +284,8 @@ public final class PlatformerTestClient {
     }
 
     /**
-     * Plays {@code ticks} ticks of the client, one per game tick so that the server does what it does on
-     * its own schedule in between, then runs {@code end} and succeeds. The client leaves the server
-     * either way.
+     * Plays {@code ticks} ticks, one per game tick so that the server runs its own schedule in
+     * between.
      */
     public void play(int ticks, IntConsumer step, Runnable end) {
         long start = this.helper.getTick();
@@ -328,7 +309,7 @@ public final class PlatformerTestClient {
         }
     }
 
-    /** Leaves the server, so that the player does not linger in the level after the test. */
+    /** So that the player does not linger in the level after the test. */
     public void leave() {
         TestFlight.reset(this.server);
         var players = this.helper.getLevel().getServer().getPlayerList();
@@ -337,7 +318,7 @@ public final class PlatformerTestClient {
         }
     }
 
-    /** Runs {@code command} as the server, with {@code @self} standing for this player. */
+    /** With {@code @self} standing for this player. */
     public void serverCommand(String command) {
         var server = this.helper.getLevel().getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command.replace("@self", this.server.getScoreboardName()));
@@ -363,12 +344,10 @@ public final class PlatformerTestClient {
         return this.kicked;
     }
 
-    /** What happened on the connection, for the message of a failed assertion. */
     public String events() {
         return this.events.isEmpty() ? "nothing" : String.join(", ", this.events);
     }
 
-    /** Fails the test if the server pushed back on the movement in any way. */
     public void assertUndisturbed(String what) {
         this.receive();
         this.helper.assertFalse(this.kicked, what + ": the player was kicked (" + this.events() + ")");

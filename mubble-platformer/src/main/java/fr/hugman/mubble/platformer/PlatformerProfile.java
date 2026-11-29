@@ -15,12 +15,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.RegistryFileCodec;
 
 /**
- * A set of rules for the platformer movement layer: the physics, the grace mechanics, what the hands may
- * do, and every move it supports along with its numbers.
- * <p>
- * Profiles live in the {@code mubble:platformer_profile} dynamic registry and are synced to the clients
- * in the configuration phase. Their values are also reloaded by {@code /reload}, see
- * {@link PlatformerProfiles}.
+ * A set of rules for the platformer layer, from the {@code mubble:platformer_profile} dynamic
+ * registry. {@code /reload} updates them, see {@link PlatformerProfiles}.
  */
 public record PlatformerProfile(
         PlatformerPhysics physics,
@@ -47,7 +43,6 @@ public record PlatformerProfile(
 
     public static final Codec<Holder<PlatformerProfile>> CODEC = RegistryFileCodec.create(PlatformerRegistries.PLATFORMER_PROFILE, DIRECT_CODEC);
 
-    /** The whole profile, as sent after a {@code /reload}. Profiles are small enough not to need a hand-written codec. */
     public static final StreamCodec<RegistryFriendlyByteBuf, PlatformerProfile> DIRECT_STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(DIRECT_CODEC);
 
     public Optional<MoveSettings> settings(PlatformerMove move) {
@@ -58,7 +53,7 @@ public record PlatformerProfile(
         return this.moves.containsKey(move);
     }
 
-    /** The settings of {@code move}, or the defaults of its parameters when the profile does not list it. */
+    /** The defaults of its parameters when the profile does not list it. */
     public MoveSettings settingsOrDefault(PlatformerMove move) {
         var settings = this.moves.get(move);
         return settings == null ? MoveSettings.DEFAULT : settings;

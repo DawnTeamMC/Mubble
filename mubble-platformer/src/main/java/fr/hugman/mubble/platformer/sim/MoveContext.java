@@ -22,32 +22,24 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One step of the simulation, as the moves see it: the state, the input, the tuning and the world,
- * along with the physics every move shares.
+ * One step of the simulation, as the moves see it.
  * <p>
- * A step is planned first ({@link PlatformerSimulation#plan}), which decides the move and the
- * displacement, then settled ({@link PlatformerSimulation#settle}) once the world reported where the
- * player actually ended up. Everything here is a pure function of what the context was built from:
- * angles go through the lookup tables of {@link Mth}, never through {@link Math#sin}, whose result is
- * allowed to differ from one JVM, or one JIT tier, to another.
+ * It has to stay deterministic: angles go through the tables of {@link Mth}, never through
+ * {@link Math#sin}, which may differ from one JVM to another.
  */
 public final class MoveContext {
-    /** How deep the water has to be to swim in it, as vanilla's fluid jump threshold of a player. */
+    /** As vanilla's fluid jump threshold. */
     public static final double SWIM_DEPTH = 0.4D;
 
     private static final float DEGREES_TO_RADIANS = Mth.DEG_TO_RAD;
     private static final double EPSILON = 1.0E-7D;
-    /** How far the stick has to be tilted for its turns to count towards a spin: nearly all the way. */
     private static final double SPIN_STICK_TILT = 0.75D;
-    /** Friction of a plain block, against which the grip of every other block is measured. */
     private static final double PLAIN_FRICTION = 0.6D;
-    /** Friction from which a block is slippery: ice and its kinds, from 0.98, but not slime, at 0.8, which vanilla makes sticky to walk on. */
+    /** Ice is 0.98 and up; slime, at 0.8, is not slippery. */
     private static final double SLIPPERY_FRICTION = 0.9D;
-    /** How long one tick lasts, which is what an input buffer loses every tick. */
     public static final int TICK_MS = 50;
-    /** Upward speed every level of levitation aims for, as vanilla's {@code LivingEntity.travelInAir}. */
+    /** As vanilla's {@code LivingEntity.travelInAir}. */
     private static final double LEVITATION_SPEED_PER_LEVEL = 0.05D;
-    /** Share of the way to that speed the vertical speed goes every tick, as vanilla's {@code LivingEntity.travelInAir}. */
     private static final double LEVITATION_RESPONSE = 0.2D;
 
     private final PlatformerState state;
@@ -75,7 +67,6 @@ public final class MoveContext {
     private double dz;
     private boolean verticalDecided;
     private boolean horizontalDecided;
-    /** Whether the move decided the displacement itself, rather than leaving it to the velocity. */
     private boolean displacementFixed;
     @Nullable
     private PlatformerMove previous;
@@ -83,9 +74,7 @@ public final class MoveContext {
 
     @Nullable
     private MoveResult result;
-    /** How deep in water the player stands, probed on first use. */
     private double waterDepth = -1.0D;
-    /** What the player can climb where they stand, probed on first use: see {@link #climbable()}. */
     @Nullable
     private BlockState climbable;
     private boolean climbableProbed;
@@ -119,8 +108,6 @@ public final class MoveContext {
         this.spinPressed = input.wasPressed(PlatformerInputFrame.SPIN);
     }
 
-    // -- accessors ------------------------------------------------------------------------------
-
     public PlatformerState state() {
         return this.state;
     }
@@ -149,7 +136,6 @@ public final class MoveContext {
         return this.grace;
     }
 
-    /** Where the player stood when the step began. */
     public Vec3 start() {
         return this.start;
     }
@@ -166,12 +152,11 @@ public final class MoveContext {
         return move.isBase() || this.tuning.allowed().test(move);
     }
 
-    /** Ticks an airborne move lasts before the aerial follow-ups may cut it short. */
     public int cancelWindow(PlatformerMove move) {
         return move.param(PlatformerMoves.CANCEL_WINDOW.name()).map(param -> this.settings(move).ticks(param)).orElse(0);
     }
 
-    /** What the world did with the planned displacement. Only available while settling. */
+    /** Only available while settling. */
     public MoveResult result() {
         if (this.result == null) {
             throw new IllegalStateException("The step is not settled yet");
@@ -182,8 +167,6 @@ public final class MoveContext {
     void setResult(MoveResult result) {
         this.result = result;
     }
-
-    // -- input ----------------------------------------------------------------------------------
 
     public boolean hasStick() {
         return this.stickMagnitude > 0.0D;
@@ -205,7 +188,6 @@ public final class MoveContext {
         return yawOf(this.stickX, this.stickZ);
     }
 
-    /** How much the stick points along the horizontal direction ({@code x}, {@code z}), from -1 to 1. */
     public double stickAlong(double x, double z) {
         if (!this.hasStick()) {
             return 0.0D;
@@ -222,7 +204,7 @@ public final class MoveContext {
         return this.crouchPressed;
     }
 
-    /** Spends the press of crouch of this tick, so that it does not also start another move. */
+    /** So that the press does not start another move too. */
     public void consumeCrouch() {
         this.crouchPressed = false;
     }
@@ -239,12 +221,10 @@ public final class MoveContext {
         return this.input.isHeld(PlatformerInputFrame.SPRINT) && !this.usingItem();
     }
 
-    /** Whether the hands use an item, which slows the player down: see {@link PlatformerInputFrame#USING_ITEM}. */
     public boolean usingItem() {
         return this.input.isHeld(PlatformerInputFrame.USING_ITEM);
     }
 
-    /** Whether a jump press is still waiting to be used, see {@link PlatformerGrace#jumpBufferMs()}. */
     public boolean jumpBuffered() {
         return this.state.jumpBufferMs > 0;
     }
@@ -261,7 +241,7 @@ public final class MoveContext {
         this.state.actionBufferMs = 0;
     }
 
-    /** Whether a jump may start from here: on the ground, still within coyote time, or swimming at the surface. */
+    /** On the ground, within coyote time, or at the surface of water. */
     public boolean canJumpFromHere() {
         if (this.state.move == PlatformerMoves.SWIM) {
             return this.waterDepth() <= this.param(PlatformerMoves.SWIM, SwimMove.SURFACE_DEPTH);
@@ -269,7 +249,6 @@ public final class MoveContext {
         return this.state.grounded || this.state.coyote > 0;
     }
 
-    /** How deep in water the player stands at the start of the step: 0 out of water. */
     public double waterDepth() {
         if (this.waterDepth < 0.0D) {
             this.waterDepth = this.world.waterDepth(this.box());
@@ -277,12 +256,10 @@ public final class MoveContext {
         return this.waterDepth;
     }
 
-    /** Whether the water is deep enough to swim in: deeper than vanilla wades in. */
     public boolean inDeepWater() {
         return this.waterDepth() > SWIM_DEPTH;
     }
 
-    /** What the player can climb where they stand at the start of the step, as vanilla has it; null when nothing. */
     @Nullable
     public BlockState climbable() {
         if (!this.climbableProbed) {
@@ -292,15 +269,11 @@ public final class MoveContext {
         return this.climbable;
     }
 
-    /** Whether the player stands in something to climb. */
     public boolean onClimbable() {
         return this.climbable() != null;
     }
 
-    /**
-     * Whether the stick pushes the player into a wall: on something to climb, that is what climbs
-     * it, as walking into a ladder does in vanilla.
-     */
+    /** On something to climb, that is what climbs it, as walking into a ladder does in vanilla. */
     public boolean stickPushesIntoWall() {
         if (!this.hasStick()) {
             return false;
@@ -309,10 +282,7 @@ public final class MoveContext {
         return this.world.collides(this.box().move(this.stickX * reach, 0.0D, this.stickZ * reach));
     }
 
-    /**
-     * Whether the stick came full circle over the last {@link PlatformerState#SPIN_GESTURE_TICKS} ticks,
-     * tilted well over, and has not asked for a spin since.
-     */
+    /** Whether the stick came full circle lately, tilted well over, and has not spun since. */
     public boolean spinGesture() {
         float turned = 0.0F;
         for (float turn : this.state.spinTurns) {
@@ -325,9 +295,6 @@ public final class MoveContext {
         Arrays.fill(this.state.spinTurns, 0.0F);
     }
 
-    // -- the start of the tick ------------------------------------------------------------------
-
-    /** Reads the input of the tick into the state: held keys, buffered presses, the spin gesture. */
     void beginTick() {
         var s = this.state;
         if (this.jumpPressed) {
@@ -344,9 +311,7 @@ public final class MoveContext {
         s.crouchHeld = this.input.isHeld(PlatformerInputFrame.CROUCH);
         s.actionHeld = this.input.isHeld(PlatformerInputFrame.ACTION);
 
-        // the spin gesture: how far the stick turned this tick, relative to the view so that turning
-        // the camera with the stick held is not spinning it, and only while tilted well over: letting
-        // it back to the middle, or barely tilting it, breaks the turn
+        // relative to the view, so that turning the camera with the stick held does not spin
         float turn = 0.0F;
         if (this.hasStick() && this.stickMagnitude >= SPIN_STICK_TILT) {
             float angle = Mth.wrapDegrees(this.stickYaw() - this.input.viewYaw());
@@ -366,12 +331,10 @@ public final class MoveContext {
         }
     }
 
-    /** Whether the camera aims over the shoulder: the body follows the view, but moves that face a way of their own turn it. */
     private boolean aiming() {
         return this.input.isHeld(PlatformerInputFrame.AIMING);
     }
 
-    /** Counts the timers down, once the move of the tick is decided. */
     void endPlan() {
         var s = this.state;
         if (s.coyote > 0) {
@@ -397,9 +360,6 @@ public final class MoveContext {
         }
     }
 
-    // -- transitions ----------------------------------------------------------------------------
-
-    /** Leaves the current move for {@code next}. */
     public void switchTo(PlatformerMove next) {
         var s = this.state;
         this.previous = s.move;
@@ -412,7 +372,6 @@ public final class MoveContext {
         this.emit(CueEvent.START, s.horizontalSpeed());
     }
 
-    /** The move the last switch of this tick left, which {@link PlatformerMove#enter} can tell where it comes from by. */
     @Nullable
     public PlatformerMove previousMove() {
         return this.previous;
@@ -422,12 +381,10 @@ public final class MoveContext {
         this.state.events.add(new MoveEvent(type, this.state.move, intensity));
     }
 
-    /** Whether a landing now would go into a roll. */
     public boolean wouldRollOnLanding() {
         return this.state.crouchHeld && this.actionBuffered() && this.allowed(PlatformerMoves.ROLL);
     }
 
-    /** The move a landing goes into: a roll when one is asked for, the landing state otherwise. */
     public PlatformerMove landingMove() {
         if (this.wouldRollOnLanding()) {
             this.consumeAction();
@@ -437,7 +394,6 @@ public final class MoveContext {
         return PlatformerMoves.LAND;
     }
 
-    /** The plain move of the ground: crouching while crouch is held, running or walking otherwise, see {@link PlatformerMoves#runOrWalk}. */
     public PlatformerMove baseGroundMove() {
         if (this.state.crouchHeld && this.allowed(PlatformerMoves.CROUCH)) {
             return PlatformerMoves.CROUCH;
@@ -445,13 +401,10 @@ public final class MoveContext {
         return PlatformerMoves.runOrWalk(this::allowed);
     }
 
-    // -- motion ---------------------------------------------------------------------------------
-
     public double horizontalSpeed() {
         return this.state.horizontalSpeed();
     }
 
-    /** The direction of the horizontal velocity, or the facing when standing still. */
     public float velocityYaw() {
         return this.state.horizontalSpeed() < EPSILON ? this.state.facing : yawOf(this.state.vx, this.state.vz);
     }
@@ -468,55 +421,46 @@ public final class MoveContext {
         this.state.vz = vz;
     }
 
-    /** Turns the facing towards {@code yaw} by at most {@code maxTurn} degrees. Ignored while the body follows the view. */
+    /** Ignored while the body follows the view. */
     public void turnFacing(float yaw, double maxTurn) {
         if (!this.input.coupled()) {
             this.state.facing = Mth.wrapDegrees(Mth.approachDegrees(this.state.facing, yaw, (float) maxTurn));
         }
     }
 
-    /** Faces {@code yaw} at once. Ignored while the body follows the view, unless the camera aims over the shoulder, see {@link PlatformerInputFrame#AIMING}. */
+    /** Ignored while the body follows the view, unless the camera aims over the shoulder. */
     public void faceYaw(float yaw) {
         if (!this.input.coupled() || this.aiming()) {
             this.state.facing = Mth.wrapDegrees(yaw);
         }
     }
 
-    /** How well the block underfoot lets the player grip it: 1 on a plain block, close to 0 on ice. */
+    /** 1 on a plain block, close to 0 on ice. */
     public double grip() {
         double friction = this.world.friction(this.start);
         double grip = (1.0D - friction) / (1.0D - PLAIN_FRICTION);
         return Mth.clamp(grip, this.physics.ground().minGrip(), 1.0D);
     }
 
-    /** Whether the block underfoot keeps the player's speed: slippery, or tagged {@code mubble:keeps_momentum}. */
     public boolean onMomentumBlock() {
         var pos = this.world.supportingPos(this.start);
         return this.world.is(pos, PlatformerBlockTags.KEEPS_MOMENTUM) || this.slippery(pos, this.world.friction(this.start));
     }
 
-    /** Whether the wall at {@code pos} is too slippery to slide down or kick off, or tagged {@code mubble:no_wall_jump}. */
     private boolean refusesWallJump(BlockPos pos) {
         return this.world.is(pos, PlatformerBlockTags.NO_WALL_JUMP) || this.slippery(pos, this.modifiedFriction(pos));
     }
 
-    /**
-     * Whether the block at {@code pos} is slippery, going by its {@code friction}, the friction modifier
-     * attribute included, unless it is tagged {@code mubble:not_slippery}. The tags on top let a data
-     * pack force either way what the friction says by default.
-     */
     private boolean slippery(BlockPos pos, double friction) {
         return friction >= SLIPPERY_FRICTION && !this.world.is(pos, PlatformerBlockTags.NOT_SLIPPERY);
     }
 
-    /** The friction of the block at {@code pos}, with the friction modifier attribute applied like vanilla does. */
     private double modifiedFriction(BlockPos pos) {
         float friction = this.world.blockState(pos).getBlock().getFriction();
         float modifier = (float) this.world.player().getAttributeValue(Attributes.FRICTION_MODIFIER);
         return Math.clamp(1.0F - (1.0F - friction) * modifier, 0.0F, 1.0F);
     }
 
-    /** The speed a ground move aims for under the stick: walking when it is barely tilted, running at full tilt. */
     public double stickTargetSpeed(boolean canRun) {
         if (!this.hasStick()) {
             return 0.0D;
@@ -534,12 +478,8 @@ public final class MoveContext {
     }
 
     /**
-     * Ground locomotion: accelerates towards {@code targetSpeed} along the stick, brakes when it is
-     * released, and lets speed above the run speed decay on its own rather than cutting it.
-     * <p>
-     * Everything is scaled by how well the block grips (ice stays ice) and by its speed factor (soul
-     * sand stays slow), and blocks that keep momentum (slippery ones, or tagged
-     * {@code mubble:keeps_momentum}, see {@link #onMomentumBlock}) neither brake nor drag.
+     * Accelerates along the stick and brakes when it is released, while speed above the run speed
+     * only decays. Ice keeps its slide and soul sand stays slow.
      */
     public void groundMotion(double targetSpeed) {
         var ground = this.physics.ground();
@@ -583,11 +523,7 @@ public final class MoveContext {
         }
     }
 
-    /**
-     * Air control: the stick pulls the velocity towards itself without ever pushing it past the run
-     * speed, and steers whatever speed is above it without taking any of it away. Drag applies all
-     * along.
-     */
+    /** The stick steers the velocity, and only feeds it up to the run speed. */
     public void airMotion(double controlScale) {
         var air = this.physics.air();
         double control = this.tuning.airControl() * controlScale;
@@ -601,7 +537,6 @@ public final class MoveContext {
             double sx = this.stickX / this.stickMagnitude;
             double sz = this.stickZ / this.stickMagnitude;
             if (speed > cap && speed > EPSILON) {
-                // momentum above the cap is only steered, never fed
                 float yaw = yawOf(vx, vz);
                 float turned = Mth.approachDegrees(yaw, this.stickYaw(), (float) (air.turnSpeed() * control * this.stickMagnitude));
                 if ((vx * sx + vz * sz) / speed < -0.5D) {
@@ -628,15 +563,9 @@ public final class MoveContext {
     }
 
     /**
-     * Vertical motion under gravity, levitation and slow falling.
-     * <p>
-     * The displacement is integrated with the trapezoidal rule ({@code dy = vy - g / 2}), which lands a
-     * jump authored as a height and a number of ticks exactly on that height. Gravity is the one of
-     * the current arc while climbing, a fraction of it just past the apex as long as jump is held, and
-     * a multiple of it on the way down, all scaled by the vanilla gravity (see
-     * {@link PlatformerTuning#gravityScale}). So is the terminal velocity: vanilla's comes from its
-     * gravity and drag, which is why slow falling, lowering the gravity, also slows the fall down.
-     * Levitation lifts the player as in vanilla.
+     * Integrated with the trapezoidal rule ({@code dy = vy - g / 2}), which lands an arc exactly on
+     * its authored height. Everything scales with the vanilla gravity, so that slow falling slows
+     * the fall as in vanilla.
      */
     public void gravity() {
         var gravity = this.physics.gravity();
@@ -674,7 +603,6 @@ public final class MoveContext {
         this.verticalDecided = true;
     }
 
-    /** Like {@link #gravity()}, with the fall capped at {@code maxFallSpeed}: wall slides, spins. */
     public void cappedGravity(double maxFallSpeed) {
         this.gravity();
         if (this.state.vy < -maxFallSpeed) {
@@ -686,12 +614,9 @@ public final class MoveContext {
     }
 
     /**
-     * Starts an arc reaching {@code height} blocks in {@code ticksToApex} ticks.
-     * <p>
-     * The gravity and the take-off speed are derived from both ({@code g = 2h/t²}, {@code v = 2h/t}),
-     * the height being scaled by {@link PlatformerTuning#jumpHeight()} ({@code mubble:platformer_jump_height},
-     * the vanilla jump strength and jump boost) and by the jump factor of the block underfoot. A variable
-     * arc is cut short when jump is released early.
+     * Gravity and take-off speed follow from the height and the ticks ({@code g = 2h/t²},
+     * {@code v = 2h/t}). The height scales with {@link PlatformerTuning#jumpHeight()} and the jump
+     * factor of the block underfoot.
      */
     public void launch(double height, double ticksToApex, boolean variable) {
         double h = height * this.tuning.jumpHeight() * this.world.jumpFactor(this.start);
@@ -703,14 +628,12 @@ public final class MoveContext {
         this.consumeJump();
     }
 
-    /** Holds the player in place vertically, for this tick. */
     public void holdVertical() {
         this.state.vy = 0.0D;
         this.dy = 0.0D;
         this.verticalDecided = true;
     }
 
-    /** Overrides the displacement of this tick with a fixed one, for moves following a path. */
     public void setDisplacement(double x, double y, double z) {
         this.dx = x;
         this.dy = y;
@@ -720,16 +643,14 @@ public final class MoveContext {
         this.displacementFixed = true;
     }
 
-    /** Adds to the first leg of the displacement, carried out before the main one. */
+    /** Carried out before the main leg. */
     public void nudge(double x, double y, double z) {
         this.firstX += x;
         this.firstY += y;
         this.firstZ += z;
     }
 
-    // -- probes ---------------------------------------------------------------------------------
-
-    /** The hitbox at the start of the step, in the pose the previous step ended in. */
+    /** In the pose the previous step ended in. */
     public AABB box() {
         return this.world.box(this.start, this.state.pose);
     }
@@ -738,23 +659,18 @@ public final class MoveContext {
         return this.world.box(this.start, pose);
     }
 
-    /** How high above the ground the player is, up to {@code max}. */
     public double heightAboveGround(double max) {
         double distance = this.world.distanceToGround(this.box(), max);
         return distance < 0.0D ? max : distance;
     }
 
-    /** The horizontal direction closest to ({@code x}, {@code z}). */
     public static Direction horizontalDirection(double x, double z) {
         return Math.abs(x) > Math.abs(z) ? (x > 0.0D ? Direction.EAST : Direction.WEST) : (z > 0.0D ? Direction.SOUTH : Direction.NORTH);
     }
 
     /**
-     * A wall right next to the player in {@code direction}, covering at least the upper half of the
-     * body.
-     *
-     * @param reach how far the wall may be, in blocks
-     * @return the wall, or {@code null} when there is none, or when it is slippery or tagged {@code mubble:no_wall_jump}
+     * Covering at least the upper half of the body. Null when there is none, or when it refuses
+     * wall jumps.
      */
     @Nullable
     public Wall findWall(Direction direction, double reach) {
@@ -777,14 +693,7 @@ public final class MoveContext {
         return new Wall(direction, distance, contact);
     }
 
-    /**
-     * An edge the player can hang from in {@code direction}.
-     *
-     * @param hangDepth how far below the edge the top of the hitbox hangs
-     * @param grabBand  how far below the hanging height an edge still gets caught
-     * @param minHeight how far above the feet the edge has to be, so that a step is not grabbed
-     * @return the ledge, or {@code null} when there is none within reach
-     */
+    /** Null when there is none within reach. */
     @Nullable
     public Ledge findLedge(Direction direction, double hangDepth, double grabBand, double minHeight) {
         var axis = direction.getAxis();
@@ -792,12 +701,6 @@ public final class MoveContext {
         return this.findLedge(this.start, direction, hangDepth, grabBand, minHeight, this.grace.ledgeMagnetism() + Math.max(0.0D, towards), Math.max(0.0D, -this.state.vy));
     }
 
-    /**
-     * An edge the player standing at {@code from} could hang from, see {@link #findLedge(Direction, double, double, double)}.
-     *
-     * @param reach how far the wall under the edge may be
-     * @param fall  how far the player falls this tick, which widens the band edges get caught in
-     */
     @Nullable
     public Ledge findLedge(Vec3 from, Direction direction, double hangDepth, double grabBand, double minHeight, double reach, double fall) {
         var box = this.world.box(from, Pose.STANDING);
@@ -869,18 +772,12 @@ public final class MoveContext {
         return BlockPos.containing(x, y, z);
     }
 
-    // -- the end of the plan --------------------------------------------------------------------
-
-    /**
-     * Finishes the displacement: the grace nudges of the air, the speed limits and the hitbox pose.
-     */
     void finishPlan() {
         var s = this.state;
         if (!this.verticalDecided) {
             this.gravity();
         }
 
-        // the safety ceiling, which nothing goes past
         double ceiling = this.physics.safetyCeiling();
         double speed = s.horizontalSpeed();
         if (speed > ceiling) {
@@ -908,8 +805,8 @@ public final class MoveContext {
     }
 
     /**
-     * The grace of corners: a jump that would bonk its head on the very edge of a ceiling slides
-     * around it, and a fall or a jump clipping the top edge of a wall with the feet is lifted over.
+     * A jump clipping the edge of a ceiling slides around it, and feet clipping the top of a wall
+     * are lifted over.
      */
     private void cornerCorrection() {
         double reach = this.grace.cornerCorrection();
@@ -943,7 +840,7 @@ public final class MoveContext {
 
     private static final Direction[] CORNER_DIRECTIONS = {Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH};
 
-    /** The pose the move asks for if it fits, a lower one otherwise: nobody stands up into a ceiling. */
+    /** Nobody stands up into a ceiling. */
     private Pose resolvePose(Pose requested) {
         if (this.fits(requested)) {
             return requested;
@@ -962,28 +859,21 @@ public final class MoveContext {
         return this.pose;
     }
 
-    /** The first leg of the displacement. */
     public Vec3 first() {
         return new Vec3(this.firstX, this.firstY, this.firstZ);
     }
 
-    /** The main leg of the displacement. */
     public Vec3 second() {
         return new Vec3(this.dx, this.dy, this.dz);
     }
 
-    /** Both legs together. */
     public Vec3 total() {
         return new Vec3(this.firstX + this.dx, this.firstY + this.dy, this.firstZ + this.dz);
     }
 
     /**
-     * Keeps a ground move on the ground when the floor steps down under it: stairs, slabs, the edge
-     * of a block. Within {@link PlatformerPhysics.Slope#snapDown()}, the player goes sideways first, then
-     * straight down onto the lower step, instead of flying off it; and the height given up that way
-     * turns into speed, {@code gainPerBlock} for every block of descent.
-     *
-     * @return how far the player went down, 0 when the floor did not step down
+     * Keeps a ground move on stairs and slabs going down, sideways first then down, and turns the
+     * height given up into speed. Returns how far down it went.
      */
     public double hugGround(double gainPerBlock) {
         var s = this.state;
@@ -1019,30 +909,16 @@ public final class MoveContext {
     }
 
     /**
-     * How high the player has to be lifted to get onto what the velocity of this tick runs them into,
-     * if it is a step higher than vanilla steps up on its own but no higher than {@code maxHeight}, with
-     * room above it.
-     *
-     * @return the lift, or 0 when there is nothing to get onto that way
+     * How high to lift the player onto a step the velocity runs them into, higher than vanilla
+     * steps up and no higher than {@code maxHeight}; 0 if there is none.
      */
     public double liftOver(double maxHeight) {
         return this.liftOver(maxHeight, this.state.vx, this.state.vz);
     }
 
     /**
-     * The same as {@link #liftOver(double)}, for what the stick pushes the player into rather than what
-     * the velocity carries them into: pressed against a step, the collisions took the speed away, not the
-     * will to go on.
-     * <p>
-     * Each axis is probed on its own, the one the stick leans on most first, and only if the stick
-     * points at it squarely enough: a stick pointed into a corner gets onto the lower step of the two
-     * even when the higher one stands in the way diagonally, and a stick pointed along a step does not
-     * get onto it.
-     *
-     * @param reach     how far ahead of the player the step may be, in blocks
-     * @param facingDot how squarely the stick has to point at the step, as the cosine of the largest
-     *                  angle allowed
-     * @return the lift, or 0 when there is nothing to get onto that way
+     * The same, for a step the stick pushes into. Each axis is probed on its own, so that a stick
+     * pointed into a corner gets onto the lower step, and one pointed along a step does not.
      */
     public double liftOverStick(double maxHeight, double reach, double facingDot) {
         if (!this.hasStick()) {
@@ -1085,18 +961,14 @@ public final class MoveContext {
         return lift > this.tuning.stepHeight() + 1.0E-3D && lift <= maxHeight + 1.0E-3D ? lift + 1.0E-3D : 0.0D;
     }
 
-    /** How far ahead along the stick a wall counts as pushed into, in blocks. */
     private static final double WALL_PROBE = 0.05D;
 
-    /** How far below the feet the next floor may be and still carry the player without a snap. */
     private static final double SUPPORT_PROBE = 0.1D;
 
     public void setVerticalDisplacement(double dy) {
         this.dy = dy;
         this.verticalDecided = true;
     }
-
-    // -- angles ---------------------------------------------------------------------------------
 
     public static float yawOf(double x, double z) {
         return (float) (Mth.atan2(-x, z) * Mth.RAD_TO_DEG);
@@ -1110,7 +982,6 @@ public final class MoveContext {
         return Mth.cos(yaw * DEGREES_TO_RADIANS);
     }
 
-    /** A wall found by {@link #findWall}. */
     public record Wall(Direction direction, double distance, BlockPos contact) {
         public double normalX() {
             return -this.direction.getStepX();
@@ -1121,7 +992,6 @@ public final class MoveContext {
         }
     }
 
-    /** A ledge found by {@link #findLedge}. */
     public record Ledge(Direction direction, double top, Vec3 hangPosition) {
     }
 }

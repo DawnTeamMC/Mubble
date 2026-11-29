@@ -2,9 +2,6 @@ package fr.hugman.mubble.platformer.move;
 
 import fr.hugman.mubble.platformer.sim.MoveContext;
 
-/**
- * Being in the air without a move of one's own: walking off a ledge, letting go of one, bouncing.
- */
 public class FallMove extends PlatformerMove {
     public FallMove(Properties properties) {
         super(properties);

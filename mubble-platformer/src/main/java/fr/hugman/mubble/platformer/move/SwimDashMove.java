@@ -5,19 +5,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The dive of the water: ground pound, or crouch, and action while swimming dash forward, body flat,
- * much faster than a stroke, and the water slows the dash down until the player swims again. A dive
- * that plunges into water carries on as one.
- */
 public class SwimDashMove extends PlatformerMove {
-    /** Speed the dash starts at, unless the player already goes faster. */
+    /** Unless the player already goes faster. */
     public static final MoveParam SPEED = MoveParam.speed("speed", 0.45D);
-    /** How long the dash lasts. */
     public static final MoveParam TICKS = MoveParam.ticks("ticks", 12.0D);
-    /** Share of its speed the dash keeps every tick. */
+    /** Share of its speed kept every tick. */
     public static final MoveParam DRAG = MoveParam.factor("drag", 0.92D);
-    /** How fast the stick steers the dash, in degrees per tick. */
     public static final MoveParam TURN_SPEED = MoveParam.degrees("turn_speed", 4.0D);
 
     public SwimDashMove(Properties properties) {

@@ -18,8 +18,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Watches what the server sends a player about their own motion: a push the client will report back
- * as a change of velocity it did not simulate, or a teleport that starts its movement over.
+ * Watches what the server sends a player about their own motion: a push the client will report
+ * back, or a teleport that starts it over.
  */
 @Mixin(ServerCommonPacketListenerImpl.class)
 public class ServerCommonPacketListenerImplPlatformerMixin {

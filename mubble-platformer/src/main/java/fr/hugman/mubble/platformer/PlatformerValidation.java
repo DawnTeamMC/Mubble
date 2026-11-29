@@ -4,23 +4,15 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 /**
- * How lenient the server is when it checks the movement a client claims under a profile. These are
- * margins for rounding and latency, not gameplay: the displacement itself always comes from the
- * shared simulation.
+ * How lenient the server is with what a client claims: margins for rounding and latency, not
+ * gameplay.
  *
- * @param positionTolerance     how far the start of a step may be from where the server last saw the
- *                              player, in blocks
- * @param displacementTolerance how much further than planned a step may go, in blocks
- * @param impulseWindowTicks    how long after the server pushed a player (knockback, explosion) a
- *                              client may report that push
- * @param freeImpulse           a change of velocity small enough to come from the world, in blocks per
- *                              tick: entities shoving each other, water currents, bubble columns
- * @param impulseMargin         how much stronger than the push the server sent a reported one may be
- * @param freeImpulseBudget     how much the small changes of velocity no block explains may add up to
- *                              in a row, in blocks per tick: without a bound, a client claiming one
- *                              every tick would rise faster than gravity pulls it down
- * @param freeImpulseRecovery   how much of that budget comes back every tick: kept under gravity, and
- *                              over what a water current pushes
+ * @param impulseWindowTicks how long after the server pushed a player a client may report that push
+ * @param freeImpulse a change of velocity small enough to come from the world, such as entities
+ *     shoving each other
+ * @param freeImpulseBudget how much such changes may add up to in a row: without a bound, claiming
+ *     one every tick would beat gravity
+ * @param freeImpulseRecovery how much of the budget comes back every tick, kept under gravity
  */
 public record PlatformerValidation(double positionTolerance, double displacementTolerance, int impulseWindowTicks, double freeImpulse, double impulseMargin,
                                    double freeImpulseBudget, double freeImpulseRecovery) {

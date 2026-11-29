@@ -3,15 +3,14 @@ package fr.hugman.mubble.platformer.move;
 import fr.hugman.mubble.platformer.sim.MoveContext;
 
 /**
- * A move launching the player on an arc authored as a height and a number of ticks to its apex:
- * every jump, flip and somersault.
+ * A move launching the player on an arc authored as a height and ticks to the apex: every jump and
+ * flip.
  */
 public abstract class ArcMove extends PlatformerMove {
     public static final MoveParam HEIGHT = MoveParam.blocks("height", 2.2D);
     public static final MoveParam TICKS_TO_APEX = MoveParam.of("ticks_to_apex", 7.0D, 1.0D, 100.0D, "ticks");
-    /** 1 when releasing jump early cuts the arc short, 0 when the arc always goes all the way. */
+    /** 1 when releasing jump early cuts the arc short. */
     public static final MoveParam VARIABLE = MoveParam.of("variable", 1.0D, 0.0D, 1.0D, "boolean");
-    /** Scale of the air control during the arc. */
     public static final MoveParam AIR_CONTROL = MoveParam.factor("air_control", 1.0D);
 
     protected ArcMove(Properties properties) {
@@ -24,7 +23,6 @@ public abstract class ArcMove extends PlatformerMove {
         this.launchHorizontally(ctx);
     }
 
-    /** What the arc does to the horizontal velocity when it starts; by default, nothing. */
     protected void launchHorizontally(MoveContext ctx) {
     }
 
@@ -34,7 +32,6 @@ public abstract class ArcMove extends PlatformerMove {
         ctx.gravity();
     }
 
-    /** The parameters every arc has, followed by {@code extra}. */
     protected static MoveParam[] arcParams(MoveParam... extra) {
         var params = new MoveParam[5 + extra.length];
         params[0] = HEIGHT;

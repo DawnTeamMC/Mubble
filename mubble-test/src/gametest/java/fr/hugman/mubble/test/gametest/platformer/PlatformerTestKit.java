@@ -23,15 +23,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Driving the platformer layer from a test: a player standing in for a client, and the input frames it
- * would send.
- * <p>
- * The stand-in is a mock player that is not in the level: it moves through the very same vanilla
- * collisions as a client does, with nothing in the level pushing it around or ticking it behind the
- * test's back.
+ * A stand-in client for the platformer layer: a mock player outside the level, moving through the
+ * same vanilla collisions with nothing else ticking it.
  */
 public final class PlatformerTestKit {
-    /** The lane every platformer movement test runs in: 10 wide, 12 high, 48 long. */
     public static final String LANE = "mubble-gametest:platformer_lane";
     public static final int LANE_WIDTH = 10;
     public static final int LANE_LENGTH = 48;
@@ -40,7 +35,6 @@ public final class PlatformerTestKit {
     private PlatformerTestKit() {
     }
 
-    /** Floors the whole lane at y = 0. */
     public static void floor(GameTestHelper helper) {
         floor(helper, Blocks.STONE.defaultBlockState());
     }
@@ -55,13 +49,11 @@ public final class PlatformerTestKit {
         }
     }
 
-    /** Gives {@code player} every move of {@code profile}, forced. */
     public static void force(Player player, ResourceKey<PlatformerProfile> profile) {
         PlatformerSources.add(player, new PlatformerSource(SOURCE, Optional.of(profile), Map.of(MoveSelector.tag(PlatformerMoveTags.ALL), AccessMode.FORCE), 100, Optional.empty()));
         PlatformerController.of(player).tick();
     }
 
-    /** A survival mock player standing in for a client at the center of {@code pos}, all moves of {@code profile} forced. */
     public static Player client(GameTestHelper helper, BlockPos pos, ResourceKey<PlatformerProfile> profile) {
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         var absolute = helper.absoluteVec(Vec3.atBottomCenterOf(pos));
@@ -73,7 +65,6 @@ public final class PlatformerTestKit {
         return player;
     }
 
-    /** One tick of the client: the layer is brought up to date, then the step runs through vanilla collisions. */
     public static MoveContext step(Player player, PlatformerInputFrame frame) {
         var controller = PlatformerController.of(player);
         controller.tick();
@@ -81,7 +72,7 @@ public final class PlatformerTestKit {
         return PlatformerPrediction.step(player, controller, frame).context();
     }
 
-    /** Builds input frames, coupled to a view looking south (+z), which is where the stick points by default. */
+    /** Coupled to a view looking south (+z), where the stick points by default. */
     public static final class Frames {
         private int tick;
         private float stickX;
@@ -90,7 +81,6 @@ public final class PlatformerTestKit {
         private int held;
         private boolean coupled = true;
 
-        /** Frames taken with the orbit camera on, rather than the first person view. */
         public Frames orbit() {
             this.coupled = false;
             return this;
@@ -125,18 +115,17 @@ public final class PlatformerTestKit {
             return this;
         }
 
-        /** A frame where nothing new is pressed. */
         public PlatformerInputFrame next() {
             return this.frame(0);
         }
 
-        /** A frame pressing {@code actions}, which stay held afterwards. */
+        /** The actions stay held afterwards. */
         public PlatformerInputFrame press(int actions) {
             this.held |= actions;
             return this.frame(actions);
         }
 
-        /** A frame where {@code actions} were pressed and released between two ticks. */
+        /** Pressed and released between two ticks. */
         public PlatformerInputFrame tap(int actions) {
             return this.frame(actions);
         }

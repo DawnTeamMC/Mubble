@@ -6,20 +6,15 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Hanging from an edge: caught on the way down, as long as the player faces it. Jump climbs up,
- * crouch lets go, and the stick shimmies along the edge.
- * <p>
- * The edge pulls a player within reach in (ledge magnetism), but it never catches anyone on the way
- * up: a grab must never feel like it stole a jump.
+ * Hanging from an edge. The edge pulls a player in reach towards it, but never catches anyone on
+ * the way up: a grab must never feel like it stole a jump.
  */
 public class LedgeGrabMove extends PlatformerMove {
-    /** How far below the edge the top of the hitbox hangs. */
     public static final MoveParam HANG_DEPTH = MoveParam.blocks("hang_depth", 0.3D);
     /** How far below the hanging height an edge still gets caught. */
     public static final MoveParam GRAB_BAND = MoveParam.blocks("grab_band", 0.6D);
-    /** How far above the feet the edge has to be, so that steps are walked onto rather than grabbed. */
+    /** So that steps are walked onto rather than grabbed. */
     public static final MoveParam MIN_HEIGHT = MoveParam.blocks("min_height", 1.0D);
-    /** Speed of the shimmy along the edge. */
     public static final MoveParam SHIMMY_SPEED = MoveParam.speed("shimmy_speed", 0.1D);
 
     public LedgeGrabMove(Properties properties) {
@@ -73,7 +68,6 @@ public class LedgeGrabMove extends PlatformerMove {
         state.vz = 0.0D;
         var start = ctx.start();
         if (state.moveTicks == 0) {
-            // pulled in onto the edge
             ctx.setDisplacement(state.anchorX - start.x, state.anchorY - start.y, state.anchorZ - start.z);
             return;
         }

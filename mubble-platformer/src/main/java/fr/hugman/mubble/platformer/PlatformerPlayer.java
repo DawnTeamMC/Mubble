@@ -1,8 +1,6 @@
 package fr.hugman.mubble.platformer;
 
-/**
- * A player carrying a platformer movement controller. Every player is one, through a mixin.
- */
+/** Every player is one, through a mixin. */
 public interface PlatformerPlayer {
     default PlatformerController mubble$platformer() {
         throw new UnsupportedOperationException("Implemented by mixin");

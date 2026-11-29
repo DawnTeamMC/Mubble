@@ -4,13 +4,8 @@ import fr.hugman.mubble.platformer.sim.MoveContext;
 import net.minecraft.world.entity.Pose;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The roll a dive lands into. Jumping recovers from it right away; otherwise it slows down to a stop.
- */
 public class RolloutMove extends PlatformerMove {
-    /** How long the rollout lasts. */
     public static final MoveParam TICKS = MoveParam.ticks("ticks", 10.0D);
-    /** Speed lost every tick. */
     public static final MoveParam DECEL = MoveParam.speed("decel", 0.03D);
 
     public RolloutMove(Properties properties) {

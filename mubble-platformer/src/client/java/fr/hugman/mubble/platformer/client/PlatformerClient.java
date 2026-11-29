@@ -17,10 +17,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.server.packs.PackType;
 
-/**
- * The client side of the platformer movement layer: input, prediction, camera, animations, cues and the
- * debug HUD.
- */
 @Environment(EnvType.CLIENT)
 public final class PlatformerClient implements ClientModInitializer {
     @Override

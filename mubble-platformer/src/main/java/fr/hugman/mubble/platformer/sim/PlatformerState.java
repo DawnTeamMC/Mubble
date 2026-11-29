@@ -14,22 +14,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 
 /**
- * Everything the simulation remembers from one tick to the next.
- * <p>
- * The state is the whole input of a step besides the input frame, the tuning and the world: two
- * equal states fed the same frame in the same world end up equal, which is what lets the client
- * predict and the server validate with the very same code. {@link #write} covers every field, and
- * comparing two encodings is how the tests and the server tell whether two states agree.
- * <p>
- * Speeds are in blocks per tick, angles in degrees, timers in ticks unless their name says otherwise.
+ * Everything the simulation remembers from one tick to the next. Two equal states fed the same
+ * frame in the same world end up equal, and {@link #write} covers every field, so that comparing
+ * encodings tells whether two states agree.
  */
 public final class PlatformerState {
-    /** How many ticks of slope history are kept at most, whatever a profile asks for. */
     public static final int MAX_SLOPE_WINDOW = 10;
-    /**
-     * How many ticks the stick has to come full circle within to spin: half a second, so that a
-     * quick turn of the stick spins and the slow sweeps of steering never do.
-     */
+    /** Half a second: a quick turn of the stick spins, the slow sweeps of steering never do. */
     public static final int SPIN_GESTURE_TICKS = 10;
     private static final Pose[] POSES = Pose.values();
 
@@ -38,77 +29,65 @@ public final class PlatformerState {
             buf -> PlatformerState.read(new FriendlyByteBuf(buf))
     );
 
-    // the state machine
     public PlatformerMove move = PlatformerMoves.FALL;
     public int moveTicks;
-    /** Bumped every time a move is entered, so that entering the same move twice still reads as a new start. */
+    /** So that entering the same move twice still reads as a new start. */
     public int moveSeq;
 
-    // motion
     public double vx;
     public double vy;
     public double vz;
-    /** The direction the body faces, which most moves launch along. */
     public float facing;
     public boolean grounded;
-    /** The hitbox pose the last step ended in. */
     public Pose pose = Pose.STANDING;
     public int airTicks;
-    /** Gravity of the arc currently climbing, set by the move that launched it. */
     public double arcGravity;
 
-    // input memory
     public boolean jumpHeld;
     public boolean crouchHeld;
     public boolean actionHeld;
     public int jumpBufferMs;
     public int actionBufferMs;
-    /** Whether the variable jump height was already cut, or no longer can be, during this airtime. */
+    /** Already cut, or no longer cuttable, during this airtime. */
     public boolean jumpCut;
 
-    // grace and chains
     public int coyote;
     public int chainIndex;
     public int chainWindow;
     public int wallLeniency;
     public double wallNormalX;
     public double wallNormalZ;
-    /** Ticks during which the stick may not steer back towards a wall just kicked off. */
     public int controlLock;
     public int ledgeRegrab;
 
-    // once per airtime
     public boolean divedThisAir;
     public boolean spunThisAir;
 
-    // moves
     public int rollBoosts;
     public int rollBoostCooldown;
-    /** Horizontal direction of the ledge being held, as the 2D data value of a direction, or -1. */
+    /** As the 2D data value of a direction, or -1. */
     public int ledgeFace = -1;
     public double ledgeY;
-    /** Where a move that follows a fixed path started from: a ledge climb, a vault. */
+    /** A ledge climb, a vault. */
     public double anchorX;
     public double anchorY;
     public double anchorZ;
-    /** Where the stick pointed on the last tick, relative to the view, while tilted far enough to count. */
+    /** Relative to the view, while tilted far enough to count. */
     public float stickAngle;
     public boolean stickTracked;
-    /** How far the stick turned on each of the last ticks, as a ring buffer, see {@link #SPIN_GESTURE_TICKS}. */
+    /** A ring buffer. */
     public final float[] spinTurns = new float[SPIN_GESTURE_TICKS];
     public int spinIndex;
 
-    // slope history, as a ring buffer of grounded height changes and horizontal distances
+    // ring buffer of grounded height changes and horizontal distances
     public final double[] slopeDy = new double[MAX_SLOPE_WINDOW];
     public final double[] slopeDxz = new double[MAX_SLOPE_WINDOW];
     public int slopeIndex;
 
-    // landing bookkeeping
     public double lastLandingSpeed;
-    /** Whether the landing of this tick takes no fall damage: a ground pound, a roll out of it... */
     public boolean negateFallDamage;
 
-    /** What happened during the last step, for cues, animations, exhaustion and statistics. Not part of the encoding. */
+    /** For cues, animations, exhaustion and statistics. Not part of the encoding. */
     public final transient List<MoveEvent> events = new ArrayList<>();
 
     public double horizontalSpeed() {
@@ -193,7 +172,7 @@ public final class PlatformerState {
         buf.writeBoolean(this.negateFallDamage);
     }
 
-    /** Reads a state, keeping what indexes an array in range: a state can come off the wire. */
+    /** Keeps what indexes an array in range: a state can come off the wire. */
     public static PlatformerState read(FriendlyByteBuf buf) {
         var state = new PlatformerState();
         var move = PlatformerBuiltInRegistries.PLATFORMER_MOVE.byId(buf.readVarInt());
@@ -247,7 +226,6 @@ public final class PlatformerState {
         return state;
     }
 
-    /** The encoding of this state, which two states agreeing on every field share byte for byte. */
     public byte[] toBytes() {
         var buf = new FriendlyByteBuf(Unpooled.buffer());
         this.write(buf);
@@ -265,10 +243,7 @@ public final class PlatformerState {
         return Arrays.equals(this.toBytes(), other.toBytes());
     }
 
-    /**
-     * A 64-bit fingerprint of the encoding (FNV-1a), which the client sends instead of the whole
-     * state so that the server can tell whether both still agree.
-     */
+    /** FNV-1a of the encoding, which the client sends instead of the whole state. */
     public long fingerprint() {
         long hash = 0xcbf29ce484222325L;
         for (byte b : this.toBytes()) {

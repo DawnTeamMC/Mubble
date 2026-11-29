@@ -9,22 +9,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.UseEffects;
 
 /**
- * What the player asked for during one tick, as the simulation consumes it.
- * <p>
- * The client samples its inputs every frame and folds them into one of these per tick, see the
- * client input buffer. A press that happened between two ticks is not lost: it shows up in
- * {@link #pressed()} even if the key is already released, along with how long ago it happened, so
- * that jump buffering and coyote time keep their full length despite the 50 ms tick.
+ * What the player asked for during one tick. A press between two ticks is not lost: it shows in
+ * {@link #pressed()}, with how long ago it happened, so that buffers keep their full length despite
+ * the 50 ms tick.
  *
- * @param tick        sequence number of the tick on the client, to keep the server in lockstep
- * @param stickX      world-space x of the movement stick, already turned by the camera
- * @param stickZ      world-space z of the movement stick
- * @param viewYaw     yaw of the view, in degrees
- * @param coupled     whether the body follows the view (first person) rather than the stick
- * @param held        actions held down at the end of the tick, see the {@code JUMP}... bits
- * @param pressed     actions pressed at least once since the previous tick
- * @param jumpAgeMs   how long before the tick the last jump press happened, in milliseconds
- * @param actionAgeMs how long before the tick the last action press happened, in milliseconds
+ * @param stickX world-space x of the movement stick, already turned by the camera
+ * @param coupled whether the body follows the view (first person) rather than the stick
  */
 public record PlatformerInputFrame(
         int tick,
@@ -43,14 +33,12 @@ public record PlatformerInputFrame(
     public static final int SPRINT = 1 << 3;
     public static final int SPIN = 1 << 4;
     /**
-     * Not a button: the hands use an item, which slows the player down as in vanilla, by the
-     * {@code use_effects} of the item. The stick of the frame is already scaled, and running is off.
+     * Not a button: the hands use an item. The stick is already slowed down, and running is off.
      */
     public static final int USING_ITEM = 1 << 5;
     /**
-     * Not a button: the camera aims over the shoulder. The frame is coupled, the body facing the
-     * view, except while a move {@linkplain fr.hugman.mubble.platformer.move.PlatformerMove#facesItsOwnWay
-     * faces a way of its own}, a roll or a dive, which then turns it as with the orbit camera.
+     * Not a button: the camera aims over the shoulder, and the body faces the view, unless the move
+     * {@linkplain fr.hugman.mubble.platformer.move.PlatformerMove#facesItsOwnWay faces its own way}.
      */
     public static final int AIMING = 1 << 6;
 
@@ -79,14 +67,12 @@ public record PlatformerInputFrame(
     }
 
     /**
-     * The same frame, with whatever a hostile client could send clamped back into range. Both sides
-     * step on the frame that comes out of here, and it comes out the same however many times it goes
-     * through: the client sanitizes before it predicts, the server whatever it receives.
+     * Clamps whatever a hostile client could send back into range, the same however many times it
+     * goes through: the client sanitizes before predicting, the server what it receives.
      */
     public PlatformerInputFrame sanitized() {
         float x = Float.isFinite(this.stickX) ? this.stickX : 0.0F;
         float z = Float.isFinite(this.stickZ) ? this.stickZ : 0.0F;
-        // as long as it takes: rounding can leave the stick a hair too long after one division
         for (float length = Mth.sqrt(x * x + z * z); length > 1.0F; length = Mth.sqrt(x * x + z * z)) {
             x /= length;
             z /= length;
@@ -110,10 +96,8 @@ public record PlatformerInputFrame(
     }
 
     /**
-     * The same frame, slowed down by the item {@code player} uses, if any: the stick scaled by the
-     * speed the item allows, as vanilla scales its input. A frame the client already slowed down
-     * keeps its stick, unless it goes faster than the item allows; one it did not is slowed here,
-     * which is how the server holds a client to the item it knows the player uses.
+     * Scales the stick by the speed the item in use allows, as vanilla does. This is how the server
+     * holds a client to the item it knows the player uses.
      */
     public PlatformerInputFrame slowedFor(Player player) {
         if (!player.isUsingItem() || player.isPassenger()) {
@@ -129,7 +113,6 @@ public record PlatformerInputFrame(
         return new PlatformerInputFrame(this.tick, this.stickX * scale, this.stickZ * scale, this.viewYaw, this.coupled, (byte) (this.held | USING_ITEM), this.pressed, this.jumpAgeMs, this.actionAgeMs);
     }
 
-    /** This frame, taken while the camera aims over the shoulder, see {@link #AIMING}. */
     public PlatformerInputFrame aiming() {
         return new PlatformerInputFrame(this.tick, this.stickX, this.stickZ, this.viewYaw, this.coupled, (byte) (this.held | AIMING), this.pressed, this.jumpAgeMs, this.actionAgeMs);
     }

@@ -27,7 +27,6 @@ public interface HittableBlock extends PoundableBlock {
 
     void onHit(Level level, BlockState state, Entity entity, BlockHitResult hit);
 
-    /** A pound from above hits the top of the block. */
     @Override
     default void onPounded(Level level, BlockState state, BlockPos pos, Entity entity) {
         this.onHit(level, state, entity, new BlockHitResult(Vec3.upFromBottomCenterOf(pos, 1.0D), Direction.UP, pos, false));

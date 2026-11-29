@@ -26,7 +26,6 @@ import net.minecraft.world.entity.EntityTypes;
  * to see them exactly as vanilla collisions do.
  */
 public class PlatformerSolidEntityGameTest {
-    /** Falls onto the entity, stands, jumps on it twice, then ground pounds back onto it. */
     private static PlatformerInputFrame onAndOff(PlatformerTestKit.Frames frames, int t) {
         return switch (t) {
             case 30, 60 -> frames.press(JUMP);

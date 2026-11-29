@@ -20,13 +20,13 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Drives the player of this client: every tick, the shared step runs in place of vanilla travel,
- * moves the player through vanilla collisions, and tells the server what it did.
+ * and the server is told what it did.
  */
 @Environment(EnvType.CLIENT)
 public final class LocalPlatformerDriver implements PlatformerLocalDriver {
     /**
-     * Asked before every step for an input to play instead of the player's own, such as a recording
-     * played back: the first one given is taken.
+     * An input to play instead of the player's own, such as a recording: the first one given is
+     * taken.
      */
     public static final Event<InputOverride> INPUT_OVERRIDE = EventFactory.createArrayBacked(InputOverride.class, callbacks -> (player, tick) -> {
         for (var callback : callbacks) {
@@ -38,7 +38,7 @@ public final class LocalPlatformerDriver implements PlatformerLocalDriver {
         return Optional.empty();
     });
 
-    /** Called after every step the player of this client took, with what the server is told of it. */
+    /** With what the server is told of the step. */
     public static final Event<AfterStep> AFTER_STEP = EventFactory.createArrayBacked(AfterStep.class, callbacks -> (player, step) -> {
         for (var callback : callbacks) {
             callback.afterStep(player, step);
@@ -72,7 +72,7 @@ public final class LocalPlatformerDriver implements PlatformerLocalDriver {
 
     @FunctionalInterface
     public interface InputOverride {
-        /** The input of the step numbered {@code tick}, or nothing to leave it to the player. */
+        /** Nothing leaves it to the player. */
         Optional<PlatformerInputFrame> frame(LocalPlayer player, int tick);
     }
 

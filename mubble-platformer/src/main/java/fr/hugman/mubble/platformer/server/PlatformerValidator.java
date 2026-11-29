@@ -23,18 +23,12 @@ import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The server side of the platformer movement: it replays every step a client reports through the shared
- * simulation, and only lets through what the simulation could have produced.
- * <p>
- * For a player whose layer drives the movement, this takes over two vanilla checks, and only those:
- * "moved too quickly", which would trip on any launch, and the floating kick, which would trip on any
- * ledge hang or wall slide. Collisions and every other vanilla check keep running as usual. A step
- * that does not hold up sends the player back where the server last saw them, once, and is logged at
- * debug level.
+ * Replays every step a client reports and only lets through what the simulation could have
+ * produced. For a player the layer drives, it takes over two vanilla checks, "moved too quickly"
+ * and the floating kick, which would trip on any launch or ledge hang.
  */
 public final class PlatformerValidator {
     private static final Logger LOGGER = LogManager.getLogger("mubble");
-    /** Below this, a difference between two velocities is rounding. */
     private static final double IMPULSE_EPSILON = 1.0E-6D;
 
     private PlatformerValidator() {
@@ -86,8 +80,8 @@ public final class PlatformerValidator {
         }
 
         var tuning = controller.tuning();
-        // the world is probed as the client probed it: some entities are only solid depending on how
-        // the player moves, and the client's velocity at that point was the one of the state
+        // the world is probed as the client probed it: some entities are only solid depending on
+        // the velocity
         var vanillaVelocity = player.getDeltaMovement();
         player.setDeltaMovement(state.vx, state.vy, state.vz);
         MoveContext ctx;
@@ -104,7 +98,8 @@ public final class PlatformerValidator {
         }
         PlatformerSimulation.settle(ctx, result);
         if (state.negateFallDamage) {
-            // the vanilla move packet right behind this one lands the player: the fall is forgotten before, as on a ladder
+            // the vanilla move packet right behind this one lands the player: the fall is forgotten
+            // first, as on a ladder
             player.resetFallDistance();
         }
 
@@ -112,7 +107,8 @@ public final class PlatformerValidator {
         controller.setOrbiting(!frame.coupled());
         validation.expectedPosition = from.add(result.dx(), result.dy(), result.dz());
         validation.accepted++;
-        // the vanilla move packet right behind this one moves the hitbox: it has to have the pose of the step already
+        // the vanilla move packet right behind this one moves the hitbox, which needs the pose of
+        // the step
         player.setPose(state.pose);
         if (player.isUsingItem() && controller.handsBusy()) {
             player.stopUsingItem();
@@ -127,9 +123,8 @@ public final class PlatformerValidator {
     }
 
     /**
-     * Whether a change of velocity the client did not simulate can be explained: a block the player is
-     * in or on did it, or it is small enough to come from the world and there is budget left for it,
-     * or the server pushed the player recently and about that hard.
+     * A block the player is in or on did it, or it is small and there is budget left, or the server
+     * pushed the player recently about that hard.
      */
     private static boolean impulseHoldsUp(ServerPlayer player, PlatformerController controller, PlatformerValidation settings, AABB box, Vec3 current, Vec3 impulse) {
         if (explainedByBlocks(player.level(), box, current, impulse, settings)) {
@@ -145,9 +140,8 @@ public final class PlatformerValidator {
     }
 
     /**
-     * Whether a block the player is in or stands on sets velocities like this one every tick, the way
-     * vanilla's do after the player moved: each cell of a bubble column the player is in changes only
-     * their vertical speed, by a little, while honey and slime only ever slow the player down.
+     * Bubble columns only change the vertical speed, by a little per cell; honey and slime only
+     * slow the player down.
      */
     private static boolean explainedByBlocks(Level level, AABB box, Vec3 current, Vec3 impulse, PlatformerValidation settings) {
         var change = impulse.subtract(current);
@@ -165,8 +159,8 @@ public final class PlatformerValidator {
     }
 
     /**
-     * What is wrong with the displacement the client reports, if anything. Collisions only ever take
-     * away from a displacement, along each axis; stepping up a block is the one thing vanilla adds.
+     * Collisions only ever take away from a displacement, along each axis; stepping up is the one
+     * thing vanilla adds.
      */
     @Nullable
     static String implausibility(MoveContext ctx, MoveResult result, boolean startedGrounded, PlatformerTuning tuning, PlatformerValidation settings) {
@@ -178,8 +172,8 @@ public final class PlatformerValidator {
         if (!withinAxis(result.dz(), planned.z, tolerance)) {
             return "moved " + result.dz() + " along z where " + planned.z + " was planned";
         }
-        // a ceiling takes away from a step going up as a floor does from one going down: only falling
-        // further than planned has nothing to explain it
+        // a ceiling takes away from a step up as a floor does from one down: only falling further
+        // than planned is unexplained
         if (result.dy() < Math.min(planned.y, 0.0D) - tolerance) {
             return "fell " + result.dy() + " where " + planned.y + " was planned";
         }
@@ -198,19 +192,14 @@ public final class PlatformerValidator {
         return null;
     }
 
-    /**
-     * Whether vanilla would have stepped the player up during the step: only going sideways, and only
-     * from the ground or onto it, as in {@code Entity.collide}. A player in the air is lifted by nothing
-     * but what the simulation planned, such as a vault or a ledge climb.
-     */
+    /** Only going sideways, from the ground or onto it, as in {@code Entity.collide}. */
     private static boolean canStepUp(Vec3 planned, MoveResult result, boolean startedGrounded) {
         return planned.horizontalDistanceSqr() > 0.0D && (startedGrounded || result.onGround());
     }
 
     /**
-     * Whether something could have held the player up during the step. Collisions resolve the
-     * vertical axis first, so a player walking off an edge lands on it before sliding past it: the
-     * support may be under where a leg of the step started rather than under where it ended.
+     * Collisions resolve the vertical axis first, so the support may be under where a leg of the
+     * step started rather than where it ended.
      */
     private static boolean supported(MoveContext ctx, MoveResult result) {
         var start = ctx.start();
@@ -230,7 +219,6 @@ public final class PlatformerValidator {
                 : actual <= tolerance && actual >= planned - tolerance;
     }
 
-    /** Sends the player back where the server last saw them, and tells them how the server sees the movement. */
     private static void reject(ServerPlayer player, PlatformerController controller, int tick, String reason) {
         var validation = controller.validation();
         validation.rejected++;
@@ -248,11 +236,9 @@ public final class PlatformerValidator {
     }
 
     /**
-     * Called for every vanilla move packet of a player: the position it carries has to be where the
-     * last validated step ended. Packets no step announced, such as those of a client whose layer is
-     * suspended, are left to vanilla entirely.
-     *
-     * @return whether the packet is vouched for, which turns the speed check and the floating kick off for it
+     * The position of a vanilla move packet has to be where the last validated step ended. Packets
+     * no step announced are left to vanilla. Returns whether the step vouches for it, which turns
+     * vanilla's speed check and floating kick off for it.
      */
     public static boolean checkMovePacket(ServerPlayer player, double x, double y, double z) {
         var controller = PlatformerController.of(player);

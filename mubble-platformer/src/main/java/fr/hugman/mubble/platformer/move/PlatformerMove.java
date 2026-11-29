@@ -12,19 +12,10 @@ import net.minecraft.world.entity.Pose;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One state of the platformer movement state machine.
- * <p>
- * A move is code: when it may start, what it does each tick, how it ends. Every number it reads is
- * one of its {@link #params()}, given by the profile running it. Moves are registered in
- * {@code mubble:platformer_move} and grouped by tags such as {@code #mubble:aerial}, which is what
- * sources and unlocks speak about.
- * <p>
- * Each tick, the simulation first asks the current move whether it {@linkplain #exit ends}, then
- * offers every other move, highest {@linkplain Properties#entryPriority priority} first, the chance to
- * {@linkplain #canEnter start}, as long as the current one {@linkplain #allowsInterruption lets it}.
- * Whichever move is current then {@linkplain #tick runs} the physics of the tick. Landing and leaving
- * the ground are reported back after the world moved the player, see {@link #onLand} and
- * {@link #onLeaveGround}.
+ * One state of the platformer movement. Each tick, the current move may {@linkplain #exit end},
+ * then every other move, highest {@linkplain Properties#entryPriority priority} first, may
+ * {@linkplain #canEnter start} if the current one {@linkplain #allowsInterruption lets it}, and the
+ * move then {@linkplain #tick ticks}. Its numbers are its {@link #params()}, given by the profile.
  */
 public abstract class PlatformerMove {
     private final Properties properties;
@@ -58,14 +49,14 @@ public abstract class PlatformerMove {
         return this.properties.kind == Kind.AIR;
     }
 
-    /** Whether the move is always available: the states that are not moves of their own, like falling. */
+    /** States that are not moves of their own, like falling. */
     public boolean isBase() {
         return this.properties.base;
     }
 
     /**
-     * The move whose access this one follows. A ledge climb is only a part of a ledge grab, a rollout
-     * only the end of a dive: denying, forcing or unlocking the parent covers them.
+     * A ledge climb follows the ledge grab, a rollout the dive: denying, forcing or unlocking the
+     * parent covers them.
      */
     public PlatformerMove accessRoot() {
         return this.properties.accessParent == null ? this : this.properties.accessParent.get().accessRoot();
@@ -76,9 +67,8 @@ public abstract class PlatformerMove {
     }
 
     /**
-     * Whether the move turns the body a way of its own (along a roll, a dive, off a wall) rather than
-     * where the player looks: aiming over the shoulder, the body leaves the crosshair for it, so that
-     * a roll backwards rolls backwards. See {@link PlatformerInputFrame#AIMING}.
+     * Along a roll, a dive, off a wall: aiming over the shoulder, the body leaves the crosshair for
+     * it.
      */
     public boolean facesItsOwnWay() {
         return this.properties.facesItsOwnWay;
@@ -88,37 +78,35 @@ public abstract class PlatformerMove {
         return this.properties.entryPriority;
     }
 
-    /** Whether the generic entry loop may start this move at all; sub-states are only reached from their parent. */
+    /** Sub-states are only reached from their parent. */
     public boolean isEnteredByItself() {
         return this.properties.entryPriority >= 0;
     }
 
-    /** The hitbox pose the move asks for. A lower one is used when it does not fit. */
+    /** A lower one is used when it does not fit. */
     public Pose pose(MoveContext ctx) {
         return Pose.STANDING;
     }
 
-    /** Whether this move may start now. Access and interruption rules were already checked. */
+    /** Access and interruption were already checked. */
     public boolean canEnter(MoveContext ctx) {
         return false;
     }
 
-    /** Called when the move starts, before its first {@link #tick}. */
     public void enter(MoveContext ctx) {
     }
 
-    /** The physics of one tick: sets the velocity, and the displacement through the context helpers. */
     public abstract void tick(MoveContext ctx);
 
-    /** A move this one turns into on its own before anything else is considered, such as the end of a timed move. */
+    /** Considered before anything else, such as the end of a timed move. */
     @Nullable
     public PlatformerMove exit(MoveContext ctx) {
         return null;
     }
 
     /**
-     * Whether {@code next} may cut this move short. By default, moves on the ground give way to
-     * anything, and moves in the air to the usual aerial follow-ups once they have lasted a few ticks.
+     * By default, ground moves give way to anything, and air moves to the aerial follow-ups once
+     * they lasted a few ticks.
      */
     public boolean allowsInterruption(PlatformerMove next, MoveContext ctx) {
         return switch (this.properties.kind) {
@@ -128,29 +116,24 @@ public abstract class PlatformerMove {
         };
     }
 
-    /** The move to land into. By default, the landing state of the ground. */
     @Nullable
     public PlatformerMove onLand(MoveContext ctx) {
         return ctx.landingMove();
     }
 
-    /** The move to fall into when the ground disappears under this one. */
     @Nullable
     public PlatformerMove onLeaveGround(MoveContext ctx) {
         return this.properties.kind == Kind.GROUND ? PlatformerMoves.FALL : null;
     }
 
-    /** Called when the head hits a ceiling. */
     public void onBonk(MoveContext ctx) {
         ctx.state().vy = Math.min(ctx.state().vy, 0.0D);
     }
 
-    /** Food exhaustion per block travelled during the move, when the profile charges for its moves. */
     public double exhaustionPerBlock(MoveContext ctx) {
         return 0.0D;
     }
 
-    /** Whether the landing at the end of this move takes no fall damage. */
     public boolean negatesFallDamage(MoveContext ctx) {
         return false;
     }
@@ -160,15 +143,12 @@ public abstract class PlatformerMove {
         return this.id().toString();
     }
 
-    /** Where a move happens, which decides the transitions it goes through by default. */
+    /** Decides the transitions a move goes through by default. */
     public enum Kind {
-        /** On the ground: leaving it falls. */
         GROUND,
-        /** In the air: landing goes back to the ground. */
         AIR,
-        /** Held by something: a ledge, a wall. Only the move itself decides how it ends. */
+        /** Only the move itself decides how it ends. */
         ATTACHED,
-        /** In water: leaving it falls, or stands on the ground it reached. */
         WATER
     }
 
@@ -208,7 +188,6 @@ public abstract class PlatformerMove {
             return this;
         }
 
-        /** Lets the generic entry loop start the move, the highest priority being tried first. */
         public Properties entryPriority(int priority) {
             this.entryPriority = priority;
             return this;

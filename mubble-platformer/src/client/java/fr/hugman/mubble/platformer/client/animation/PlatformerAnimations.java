@@ -6,9 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.Identifier;
 
-/**
- * The platformer animations currently loaded.
- */
 @Environment(EnvType.CLIENT)
 public final class PlatformerAnimations {
     private static Map<Identifier, PlatformerAnimation> animations = Map.of();

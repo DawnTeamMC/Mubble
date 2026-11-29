@@ -32,10 +32,8 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The moves themselves, played by a stand-in client against real blocks, under {@code mubble:trial}.
- * <p>
- * These check what the moves do with numbers, not how they feel: heights, distances, which state
- * follows which. Feel is for a human to judge.
+ * The moves, played by a stand-in client against real blocks under {@code mubble:trial}: heights,
+ * distances, which state follows which.
  */
 public class PlatformerMovementGameTest {
     private static final double HEIGHT_TOLERANCE = 0.02D;
@@ -84,7 +82,7 @@ public class PlatformerMovementGameTest {
         helper.succeed();
     }
 
-    /** A move entered on landing has not taken a tick yet: its first one is its tick zero, as for a move entered any other way. */
+    /** A move entered on landing has not taken a tick yet: its first one is its tick zero. */
     @GameTest(structure = PlatformerTestKit.LANE)
     public void aMoveEnteredOnLandingStartsAtItsFirstTick(GameTestHelper helper) {
         PlatformerTestKit.floor(helper);
@@ -217,7 +215,6 @@ public class PlatformerMovementGameTest {
         long ms = 1_000_000L;
         long now = 0L;
         int tick = 0;
-        // fall until the next tick lands
         while (!player.onGround() && tick < 60) {
             var state = PlatformerController.of(player).state();
             double gap = player.getY() - (helper.absolutePos(BlockPos.ZERO).getY() + 1.0D);
@@ -261,7 +258,6 @@ public class PlatformerMovementGameTest {
         helper.assertTrue(Math.abs(pounder.getX() - x) < 1.0E-6D, "a ground pound drops straight down");
         helper.assertValueEqual(pounder.getHealth(), pounder.getMaxHealth(), "health after a ground pound landing");
         helper.assertTrue(faller.getHealth() < faller.getMaxHealth(), "the same fall without a ground pound should hurt, the test proves nothing otherwise");
-        // and right after, a jump goes very high
         double startY = pounder.getY();
         PlatformerTestKit.step(pounder, frames.press(JUMP));
         helper.assertValueEqual(move(pounder), PlatformerMoves.GROUND_POUND_JUMP, "a jump right after the landing");
@@ -273,7 +269,6 @@ public class PlatformerMovementGameTest {
     @GameTest(structure = PlatformerTestKit.LANE)
     public void rollingOutOfAGroundPoundIsFasterThanARoll(GameTestHelper helper) {
         PlatformerTestKit.floor(helper);
-        // a plain roll from standing, for comparison
         var roller = standing(helper, new BlockPos(2, 1, 5));
         var plain = new PlatformerTestKit.Frames().forward().hold(CROUCH);
         PlatformerTestKit.step(roller, plain.press(ACTION));
@@ -481,7 +476,6 @@ public class PlatformerMovementGameTest {
         }
         PlatformerTestKit.step(player, frames.tap(SPIN));
         helper.assertValueEqual(move(player), PlatformerMoves.SPIN, "spin in the air");
-        // the lift, then a slow fall
         double slowest = 0.0D;
         for (int i = 0; i < 12; i++) {
             PlatformerTestKit.step(player, frames.next());
@@ -592,7 +586,6 @@ public class PlatformerMovementGameTest {
         PlatformerTestKit.step(player, frames.next());
         helper.assertFalse(move(player) == PlatformerMoves.DIVE, "action in the air, without a ground pound");
 
-        // ground pound, then action
         PlatformerTestKit.step(player, frames.press(CROUCH));
         helper.assertValueEqual(move(player), PlatformerMoves.GROUND_POUND, "crouch in the air");
         PlatformerTestKit.step(player, frames.tap(ACTION));
@@ -618,7 +611,6 @@ public class PlatformerMovementGameTest {
         var before = move(player);
         helper.assertValueEqual(PlatformerPreview.ifPressed(controller, frames.next(), JUMP), PlatformerMoves.JUMP, "jump, standing");
         helper.assertValueEqual(PlatformerPreview.ifPressed(controller, frames.next(), CROUCH), PlatformerMoves.CROUCH, "crouch, standing");
-        // previews change nothing
         helper.assertValueEqual(move(player), before, "the move after the previews");
 
         PlatformerTestKit.step(player, frames.press(CROUCH));
@@ -656,7 +648,6 @@ public class PlatformerMovementGameTest {
         PlatformerTestKit.step(player, frames.next());
         helper.assertValueEqual(move(player), PlatformerMoves.SWIM, "deep in water");
 
-        // left alone, the player sinks slowly, as in vanilla
         for (int i = 0; i < 15; i++) {
             PlatformerTestKit.step(player, frames.next());
         }
@@ -774,7 +765,6 @@ public class PlatformerMovementGameTest {
         }
         helper.assertTrue(slide < -0.1D && slide > -0.15D - 1.0E-6D, "vanilla slides down at 0.15 b/t, got " + slide);
 
-        // crouch holds on
         frames.hold(CROUCH);
         PlatformerTestKit.step(player, frames.next());
         double held = player.getY();
@@ -784,7 +774,6 @@ public class PlatformerMovementGameTest {
         helper.assertValueEqual(move(player), PlatformerMoves.CLIMB, "holding on");
         helper.assertTrue(Math.abs(player.getY() - held) < 1.0E-6D, "crouch holds on, moved by " + (player.getY() - held));
 
-        // up to the top, and onto the wall
         frames.letGo(CROUCH).forward();
         for (int i = 0; i < 100 && (move(player) == PlatformerMoves.CLIMB || !player.onGround()); i++) {
             PlatformerTestKit.step(player, frames.next());
@@ -816,7 +805,6 @@ public class PlatformerMovementGameTest {
         helper.assertTrue(Math.abs(pace - walk * 0.2D) < 0.005D, "a fifth of the walking pace " + walk + ", got " + pace);
         helper.assertTrue(controller.state().move.kind() == PlatformerMove.Kind.GROUND, "still on the ground, " + move(player));
 
-        // the bow let go, the player runs again
         player.releaseUsingItem();
         for (int i = 0; i < 20; i++) {
             var before = player.position();
@@ -899,7 +887,7 @@ public class PlatformerMovementGameTest {
     public void walkingIntoAOneBlockStepDoesNotClimbIt(GameTestHelper helper) {
         stepAhead(helper);
         var player = standing(helper, new BlockPos(5, 1, 5));
-        // a light push of the stick is a walk, and Mario does not walk up a whole block
+        // a light push of the stick is a walk, which does not climb a whole block
         var frames = new PlatformerTestKit.Frames().stick(0.0F, 0.3F);
         double floor = player.getY();
         for (int i = 0; i < 20; i++) {

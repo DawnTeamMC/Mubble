@@ -24,21 +24,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipProvider;
 
 /**
- * Makes an item a source of platformer movement while it sits in a matching slot, the same way attribute
- * modifiers work.
- * <pre>{@code
- * "mubble:platformer_movement": {
- *   "profile": "mubble:overworld",
- *   "slots": "feet",
- *   "moves": { "#mubble:all": "enable" }
- * }
- * }</pre>
- * An item can only {@code force} or {@code enable} a move, never {@code deny} one: that is kept for
- * rulesets and commands, so that a trial can always lock a move whatever the player wears.
- *
- * @param profile the profile the item asks for
- * @param slots   the slots the item has to be in to count
- * @param moves   what the item says about each move or tag of moves
+ * Makes an item a source of platformer movement while in one of its slots. An item can force or
+ * enable a move, never deny one, so that a trial can always lock a move whatever the player wears.
  */
 public record PlatformerMovementComponent(
         Optional<ResourceKey<PlatformerProfile>> profile,

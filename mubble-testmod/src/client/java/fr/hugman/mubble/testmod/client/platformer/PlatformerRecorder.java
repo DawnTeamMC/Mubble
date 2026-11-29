@@ -28,15 +28,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Records the steps of the player of this client, and plays recorded inputs back through the very
- * same driver, to replay a bug or check that a change of the simulation still lands where it used to.
- * <p>
- * Recordings go to {@code <game directory>/mubble/platformer_recordings/<name>.json}. A replay feeds the
- * recorded inputs in place of the live ones, from wherever the player stands, then tells in chat at
- * which step the trajectory first left the recorded one, if it did.
- * <p>
- * A tool for the development environment only: it lives in the sandbox, so that no released client
- * can record a run and play it back on a server, frame for frame.
+ * Records the steps of the local player and plays the inputs back through the same driver, to
+ * replay a bug or check that a change still lands where it used to. Development only, so that no
+ * released client can replay a run on a server.
  */
 @Environment(EnvType.CLIENT)
 public final class PlatformerRecorder {
@@ -152,7 +146,6 @@ public final class PlatformerRecorder {
         return any ? 1 : 0;
     }
 
-    /** The input of the next step: the recorded one during a replay, nothing otherwise. */
     private static Optional<PlatformerInputFrame> replayFrame(LocalPlayer player, int tick) {
         var replay = playback;
         if (replay == null) {
@@ -160,12 +153,10 @@ public final class PlatformerRecorder {
         }
         var recorded = replay.recording.steps().get(replay.index).frame();
         replay.current = recorded;
-        // the recorded input, at the tick of this session
         return Optional.of(new PlatformerInputFrame(tick, recorded.stickX(), recorded.stickZ(), recorded.viewYaw(), recorded.coupled(),
                 recorded.held(), recorded.pressed(), recorded.jumpAgeMs(), recorded.actionAgeMs()));
     }
 
-    /** Called after every step the driver took. */
     private static void onStep(LocalPlayer player, PlatformerPrediction.Step step) {
         var payload = step.payload();
         var captured = capture;

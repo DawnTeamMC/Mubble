@@ -15,10 +15,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 
 /**
- * A move, or a tag of moves, written {@code mubble:backflip} or {@code #mubble:aerial}.
- * <p>
- * A tag is kept as a tag rather than expanded when read, so that a source naming
- * {@code #mubble:aerial} also covers the aerial moves a data pack adds to that tag later on.
+ * A move or a tag of moves, written {@code mubble:backflip} or {@code #mubble:aerial}. A tag stays
+ * a tag rather than being expanded when read, so that it follows data pack changes.
  */
 public record MoveSelector(Either<ResourceKey<PlatformerMove>, TagKey<PlatformerMove>> value) {
     public static final Codec<MoveSelector> CODEC = Codec.STRING.comapFlatMap(MoveSelector::parse, MoveSelector::toString);
@@ -43,7 +41,7 @@ public record MoveSelector(Either<ResourceKey<PlatformerMove>, TagKey<Platformer
                 : move(ResourceKey.create(PlatformerRegistries.PLATFORMER_MOVE, id)));
     }
 
-    /** Hands every move this selector currently covers to {@code consumer}. An unknown move or tag covers nothing. */
+    /** An unknown move or tag covers nothing. */
     public void forEachMove(Consumer<PlatformerMove> consumer) {
         this.value.ifLeft(key -> PlatformerBuiltInRegistries.PLATFORMER_MOVE.getOptional(key).ifPresent(consumer))
                 .ifRight(tag -> PlatformerBuiltInRegistries.PLATFORMER_MOVE.get(tag).ifPresent(set -> set.forEach(holder -> consumer.accept(holder.value()))));

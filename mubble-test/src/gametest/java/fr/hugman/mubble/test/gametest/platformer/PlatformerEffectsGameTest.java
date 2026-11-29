@@ -35,13 +35,11 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Vanilla effects, attributes and equipment bending the platformer physics as they bend vanilla's,
- * under {@code mubble:trial}: what any other mod adds through them is honored the same way.
+ * under {@code mubble:trial}.
  */
 public class PlatformerEffectsGameTest {
     private static final Identifier MODIFIER = Identifier.fromNamespaceAndPath("mubble-gametest", "effects");
-    /** The height of a held jump under {@code mubble:trial}, see {@link PlatformerMovementGameTest#jumpReachesItsAuthoredHeight}. */
     private static final double JUMP_HEIGHT = 2.2D;
-    /** The run speed of {@code mubble:trial}. */
     private static final double RUN_SPEED = 0.4D;
 
     private static Player standing(GameTestHelper helper, BlockPos pos) {
@@ -74,7 +72,6 @@ public class PlatformerEffectsGameTest {
         helper.assertTrue(Math.abs(actual - expected) < tolerance, what + ": expected " + expected + ", got " + actual);
     }
 
-    /** Runs forward with sprint held for {@code ticks} ticks, and returns the horizontal speed reached. */
     private static double runSpeed(Player player, int ticks) {
         var frames = new PlatformerTestKit.Frames().forward().hold(SPRINT);
         for (int i = 0; i < ticks; i++) {
@@ -83,7 +80,6 @@ public class PlatformerEffectsGameTest {
         return controller(player).state().horizontalSpeed();
     }
 
-    /** Jumps with jump held all along, and returns the highest the feet went. */
     private static double heldJump(GameTestHelper helper, Player player) {
         var frames = new PlatformerTestKit.Frames();
         double startY = player.getY();
@@ -97,8 +93,6 @@ public class PlatformerEffectsGameTest {
         helper.assertTrue(player.onGround(), "the player never came back down");
         return peak;
     }
-
-    // -- the ground ---------------------------------------------------------------------------
 
     @GameTest(structure = PlatformerTestKit.LANE)
     public void speedAndSlownessScaleTheRun(GameTestHelper helper) {
@@ -162,8 +156,6 @@ public class PlatformerEffectsGameTest {
         assertClose(helper, Blocks.ICE.getFriction(), world.friction(edge), 1.0E-6D, "the friction on the edge of the ice");
         helper.succeed();
     }
-
-    // -- jumps and falls ----------------------------------------------------------------------
 
     @GameTest(structure = PlatformerTestKit.LANE)
     public void jumpBoostRaisesJumpsAtTheVanillaRatio(GameTestHelper helper) {
@@ -256,7 +248,7 @@ public class PlatformerEffectsGameTest {
         helper.succeed();
     }
 
-    /** Runs, jumps, lets go of the stick, and returns the share of horizontal speed one tick in the air keeps. */
+    /** Returns the share of horizontal speed one tick in the air keeps. */
     private static double airDrag(GameTestHelper helper, Player player) {
         runSpeed(player, 12);
         var frames = new PlatformerTestKit.Frames().forward();
@@ -269,9 +261,6 @@ public class PlatformerEffectsGameTest {
         return controller(player).state().horizontalSpeed() / before;
     }
 
-    // -- water and climbing -------------------------------------------------------------------
-
-    /** Swims forward from the bottom of the pool for {@code ticks} ticks, and returns the pace of the last one. */
     private static double swimPace(GameTestHelper helper, Player player, int ticks) {
         var frames = new PlatformerTestKit.Frames();
         for (int i = 0; i < 10; i++) {
@@ -348,9 +337,7 @@ public class PlatformerEffectsGameTest {
         helper.succeed();
     }
 
-    // -- both sides ---------------------------------------------------------------------------
-
-    /** The same effects, modifiers and boots on both sides, as the server syncs them to the client. */
+    /** As the server syncs them to the client. */
     private static void bend(Player player) {
         effect(player, MobEffects.SPEED, 0);
         effect(player, MobEffects.JUMP_BOOST, 0);
@@ -361,10 +348,7 @@ public class PlatformerEffectsGameTest {
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
     }
 
-    /**
-     * A long jump forward, onto soul sand, a turn, a jump and a roll back, a ground pound: short enough
-     * to stay on the lane, however far the effects carry the player.
-     */
+    /** Short enough to stay on the lane, however far the effects carry the player. */
     private static List<PlatformerInputFrame> routine() {
         var f = new PlatformerTestKit.Frames();
         var out = new ArrayList<PlatformerInputFrame>();

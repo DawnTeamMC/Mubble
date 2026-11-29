@@ -9,10 +9,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * Where the eyes of a player aiming over the shoulder look: at what the crosshair points at. When
- * they aim is held against real items by {@code PlatformerAimGameTest}.
- */
+/** Where the eyes of a player aiming over the shoulder look: at what the crosshair points at. */
 public class PlatformerShoulderTest {
     @BeforeAll
     static void bootstrap() {

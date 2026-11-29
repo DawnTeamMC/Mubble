@@ -14,15 +14,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Minecraft.class)
 public class PlatformerMinecraftMixin {
-    /** Every frame starts here, right after the window events: the platformer actions are sampled before any tick runs. */
+    /** Samples the platformer actions every frame, before any tick runs. */
     @Inject(method = "runTick", at = @At("HEAD"))
     private void mubble$samplePlatformerInput(boolean advanceGameTime, CallbackInfo ci) {
         PlatformerClientInput.onFrame((Minecraft) (Object) this);
     }
 
     /**
-     * While the platformer layer drives, the hands answer to the platformer attack and use rather than the
-     * vanilla ones, and the clicks the moves take never reach them, see {@link PlatformerHands}.
+     * While the layer drives, the hands answer to the platformer attack and use, and the clicks the
+     * moves take never reach them.
      */
     @WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z"))
     private boolean mubble$platformerHands(KeyMapping key, Operation<Boolean> original) {
@@ -32,7 +32,6 @@ public class PlatformerMinecraftMixin {
             return original.call(key);
         }
         while (original.call(key)) {
-            // the vanilla key stands aside
         }
         while (original.call(standIn)) {
             if (!PlatformerHands.takeForMoves(minecraft, standIn)) {
@@ -43,8 +42,8 @@ public class PlatformerMinecraftMixin {
     }
 
     /**
-     * Aiming over the shoulder, the body turns to the crosshair right before the hands use what they
-     * hold, and what they reach out to is picked again from there: a loaded crossbow shoots on the click.
+     * Aiming over the shoulder, the body turns to the crosshair right before the hands act, so that
+     * a loaded crossbow shoots where it points.
      */
     @Inject(method = "startUseItem", at = @At("HEAD"))
     private void mubble$faceTheCrosshair(CallbackInfo ci) {
@@ -54,7 +53,6 @@ public class PlatformerMinecraftMixin {
         }
     }
 
-    /** Nor does holding them, until they are let go. */
     @WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isDown()Z"))
     private boolean mubble$platformerHandsHeld(KeyMapping key, Operation<Boolean> original) {
         var standIn = PlatformerHands.standIn((Minecraft) (Object) this, key);

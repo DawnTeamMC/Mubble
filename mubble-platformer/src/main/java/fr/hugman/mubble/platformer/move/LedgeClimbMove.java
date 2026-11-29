@@ -4,13 +4,9 @@ import fr.hugman.mubble.platformer.sim.MoveContext;
 import net.minecraft.world.entity.Pose;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Pulling up from a ledge: up along the wall first, then forward onto the edge.
- */
 public class LedgeClimbMove extends PlatformerMove {
-    /** How long the pull-up lasts. */
     public static final MoveParam TICKS = MoveParam.ticks("ticks", 8.0D);
-    /** How far past the edge the pull-up ends, in blocks. */
+    /** How far past the edge the pull-up ends. */
     public static final MoveParam FORWARD = MoveParam.blocks("forward", 0.7D);
 
     public LedgeClimbMove(Properties properties) {

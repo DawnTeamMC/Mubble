@@ -15,10 +15,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-/**
- * The keys of Mubble on a controller, when Controlify is installed: each gets a binding of its own,
- * which presses the key. Controlify would otherwise add a binding of its own for each, unbound.
- */
+/** Controller bindings for the keys of Mubble, which Controlify would otherwise leave unbound. */
 @Environment(EnvType.CLIENT)
 public final class MubbleControlifyEntrypoint implements ControlifyEntrypoint {
     @Override
@@ -29,7 +26,7 @@ public final class MubbleControlifyEntrypoint implements ControlifyEntrypoint {
                 .category(KeyMapping.Category.GAMEPLAY.label())
                 .allowedContexts(BindContext.IN_GAME)
                 .keyEmulation(MubbleKeyBindings.TRIGGER_POWER_UP)
-                // B, the one button Controlify leaves free in game; a resource pack may move it, as the platformer movement does
+                // B, the one button Controlify leaves free in game
                 .defaultInput(new ButtonInput(Identifier.fromNamespaceAndPath("controlify", "button/east"))));
     }
 

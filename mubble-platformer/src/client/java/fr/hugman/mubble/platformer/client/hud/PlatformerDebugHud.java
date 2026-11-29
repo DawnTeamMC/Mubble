@@ -16,10 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
-/**
- * The debug HUD of the platformer layer: the state of the simulation, its timers, and what the sources
- * of the player resolve to. Toggled with its key, or on from the start through the client config.
- */
 @Environment(EnvType.CLIENT)
 public final class PlatformerDebugHud {
     private static final int TEXT = 0xFFFFFFFF;

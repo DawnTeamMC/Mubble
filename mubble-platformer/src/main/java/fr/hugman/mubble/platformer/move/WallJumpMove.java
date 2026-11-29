@@ -2,16 +2,10 @@ package fr.hugman.mubble.platformer.move;
 
 import fr.hugman.mubble.platformer.sim.MoveContext;
 
-/**
- * Kicking off a wall: up and away from it.
- * <p>
- * It is accepted while sliding down the wall, and for a few ticks after leaving it, see
- * {@link fr.hugman.mubble.platformer.PlatformerGrace#wallJumpLeniencyTicks()}.
- */
+/** Kicking off a wall, up and away from it, while sliding down it or a few ticks after. */
 public class WallJumpMove extends ArcMove {
-    /** Speed the kick pushes the player away from the wall at. */
     public static final MoveParam PUSH = MoveParam.speed("push", 0.35D);
-    /** Ticks during which the stick cannot steer back, so that the kick is not undone right away. */
+    /** So that the kick is not undone right away. */
     public static final MoveParam LOCK_TICKS = MoveParam.ticks("lock_ticks", 6.0D);
 
     public WallJumpMove(Properties properties) {

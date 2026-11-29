@@ -5,24 +5,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Crouching on a descent while running: a slide that picks up speed as long as the ground goes down,
- * steered by the stick.
- */
 public class SlideMove extends PlatformerMove {
-    /** Share of the run speed the player needs to move at. */
+    /** Share of the run speed. */
     public static final MoveParam MIN_SPEED = MoveParam.factor("min_speed", 0.6D);
-    /** The gentlest descent a slide starts on, as height lost per block travelled. */
+    /** As height lost per block travelled. */
     public static final MoveParam MIN_SLOPE = MoveParam.factor("min_slope", 0.25D);
-    /** Speed gained every tick for every unit of slope. */
+    /** Per unit of slope. */
     public static final MoveParam GAIN = MoveParam.speed("gain", 0.08D);
-    /** Speed lost every tick on flat ground. */
     public static final MoveParam FLAT_DECEL = MoveParam.speed("flat_decel", 0.02D);
-    /** Speed below which the slide stops. */
     public static final MoveParam EXIT_SPEED = MoveParam.speed("exit_speed", 0.15D);
-    /** How fast the stick steers the slide, in degrees per tick. */
     public static final MoveParam TURN_SPEED = MoveParam.degrees("turn_speed", 6.0D);
-    /** Speed gained per block of step-down, see {@link MoveContext#hugGround}. */
+    /** See {@link MoveContext#hugGround}. */
     public static final MoveParam SLOPE_GAIN = MoveParam.factor("slope_gain", 0.12D);
 
     public SlideMove(Properties properties) {

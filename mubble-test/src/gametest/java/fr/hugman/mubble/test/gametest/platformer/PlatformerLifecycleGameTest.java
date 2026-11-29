@@ -54,10 +54,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/**
- * How the layer comes and goes: what turns it on, what keeps moves away, what suspends it, and that
- * nothing is left behind when it stops.
- */
+/** How the layer comes and goes, and that nothing is left behind when it stops. */
 public class PlatformerLifecycleGameTest {
     private static final Identifier DENY_AERIAL = Identifier.fromNamespaceAndPath("mubble-gametest", "no_aerial");
 
@@ -418,7 +415,6 @@ public class PlatformerLifecycleGameTest {
         finish(helper, client);
     }
 
-    /** Leather boots enabling every move the player owns, under the overworld profile. */
     private static ItemStack platformerBoots() {
         var boots = new ItemStack(Items.LEATHER_BOOTS);
         boots.set(PlatformerDataComponents.PLATFORMER_MOVEMENT, new PlatformerMovementComponent(

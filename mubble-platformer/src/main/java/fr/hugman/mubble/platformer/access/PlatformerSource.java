@@ -13,15 +13,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 
 /**
- * Something that has a say in the platformer movement of a player: an item worn, a trial ruleset, a
- * Vessel, a command...
+ * Something that has a say in the platformer movement of a player: an item, a ruleset, a command...
  *
- * @param id       what the source is, so that it can be replaced or removed later
- * @param profile  the profile the source asks for; the one of the source with the highest priority
- *                 declaring one is the active profile
- * @param moves    what the source says about each move or tag of moves
- * @param priority how the source ranks against the others when choosing the profile
- * @param expiry   the game time at which the source stops counting, if it ever does
+ * @param priority decides whose profile is active
+ * @param expiry the game time at which the source stops counting, if ever
  */
 public record PlatformerSource(
         Identifier id,

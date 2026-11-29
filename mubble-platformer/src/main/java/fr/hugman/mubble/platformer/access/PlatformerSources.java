@@ -12,11 +12,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The sources a player carries besides their equipment: trial rulesets, Vessels, commands.
- * <p>
- * They are kept on the player, saved with them and synced to their client, which needs them to
- * predict its own movement. Equipment is not stored here: it is read from the slots every tick, see
- * {@link PlatformerAccess#equipmentSources}.
+ * The sources stored on a player, saved and synced to their client, which needs them to predict.
+ * Equipment is read from the slots instead, see {@link PlatformerAccess#equipmentSources}.
  */
 public record PlatformerSources(List<PlatformerSource> sources) {
     public static final PlatformerSources NONE = new PlatformerSources(List.of());
@@ -33,7 +30,7 @@ public record PlatformerSources(List<PlatformerSource> sources) {
         return this.sources.stream().filter(source -> source.id().equals(id)).findFirst();
     }
 
-    /** Adds {@code source} to the player, replacing the one with the same id. */
+    /** Replaces the one with the same id. */
     public static void add(Player player, PlatformerSource source) {
         var sources = new ArrayList<>(get(player).sources);
         sources.removeIf(existing -> existing.id().equals(source.id()));
@@ -41,7 +38,6 @@ public record PlatformerSources(List<PlatformerSource> sources) {
         player.setAttached(PlatformerAttachments.SOURCES, new PlatformerSources(List.copyOf(sources)));
     }
 
-    /** @return whether the player had a source with that id */
     public static boolean remove(Player player, Identifier id) {
         var current = get(player);
         if (current.find(id).isEmpty()) {
@@ -57,7 +53,7 @@ public record PlatformerSources(List<PlatformerSource> sources) {
         return true;
     }
 
-    /** Drops the sources past their expiry. Only the server does it, and the change reaches the client like any other. */
+    /** Only the server does it; the change syncs like any other. */
     public static void pruneExpired(Player player, long gameTime) {
         var current = get(player);
         if (current.sources.stream().noneMatch(source -> source.isExpired(gameTime))) {

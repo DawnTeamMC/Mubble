@@ -4,11 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 /**
- * Whether a profile charges food for its moves.
- *
- * @param exhaustion            whether moves add their declared exhaustion
- * @param hungerGatesSpeedMoves whether the moves tagged {@code mubble:speed} need enough food, the way
- *                              a vanilla sprint does
+ * @param hungerGatesSpeedMoves whether the {@code #mubble:speed} moves need food, as sprinting does
  */
 public record PlatformerCosts(boolean exhaustion, boolean hungerGatesSpeedMoves) {
     public static final Codec<PlatformerCosts> CODEC = RecordCodecBuilder.create(instance -> instance.group(

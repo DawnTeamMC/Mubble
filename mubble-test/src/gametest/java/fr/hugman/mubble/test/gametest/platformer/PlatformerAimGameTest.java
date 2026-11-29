@@ -22,11 +22,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * The orbit camera against real blocks: it never sits inside a wall, and meanwhile the hands of the
- * player reach out to what stands in front of them, never to a block. Holding a weapon, it aims
- * over the shoulder, and the eyes of the player look at what its crosshair points at.
- */
+/** The orbit camera and the hands against real blocks. */
 public class PlatformerAimGameTest {
     /** Looking north, along -z, the way the player stands in these tests. */
     private static final Vec3 NORTH = new Vec3(0.0D, 0.0D, -1.0D);

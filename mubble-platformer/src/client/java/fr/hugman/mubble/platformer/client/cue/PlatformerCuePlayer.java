@@ -23,16 +23,15 @@ import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Plays the sounds and particles of the platformer moves, on the client only: every client plays them
- * for the players it sees, its own one from its predicted steps and the others from their synced
- * moves.
+ * Plays the cues of the platformer moves, on the client: its own player's from its predicted steps,
+ * the others' from their synced move.
  */
 @Environment(EnvType.CLIENT)
 public final class PlatformerCuePlayer {
     private PlatformerCuePlayer() {
     }
 
-    /** Plays the cues of the events of a predicted step, rumbles of the controller included: the step is the player's own. */
+    /** Rumbles included: the step is the player's own. */
     public static void play(Player player, PlatformerProfile profile, List<MoveEvent> events) {
         for (var event : events) {
             profile.settingsOrDefault(event.move()).cues().get(event.type()).ifPresent(cue -> {
@@ -50,7 +49,7 @@ public final class PlatformerCuePlayer {
         }
     }
 
-    /** Plays one cue of {@code move}, under {@code profile} or, when unknown, the profile the player shows. */
+    /** Under {@code profile}, or the one the player shows when unknown. */
     public static void playOne(Player player, @Nullable PlatformerProfile profile, PlatformerMove move, CueEvent event, double intensity) {
         var resolved = profile != null ? profile : profileOf(player);
         if (resolved != null) {
@@ -58,7 +57,6 @@ public final class PlatformerCuePlayer {
         }
     }
 
-    /** Plays the tick cue of {@code move}, if it is due after {@code ticks} ticks in the move. */
     public static void playTick(Player player, @Nullable PlatformerProfile profile, PlatformerMove move, int ticks) {
         var resolved = profile != null ? profile : profileOf(player);
         if (resolved == null) {
@@ -136,7 +134,7 @@ public final class PlatformerCuePlayer {
         }
     }
 
-    /** The block the move touches: the wall behind a player sliding down it, the ground otherwise. */
+    /** The wall behind a player sliding down it, the ground otherwise. */
     private static BlockPos surfaceOf(Player player, PlatformerMove move) {
         if (move.kind() == PlatformerMove.Kind.ATTACHED) {
             float facing = player.getYRot();

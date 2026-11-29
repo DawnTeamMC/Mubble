@@ -14,34 +14,8 @@ import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The numbers one step runs on: the profile, read through the attributes and vanilla effects of the
- * player at that moment.
- * <p>
- * Both sides build it from what they know of the player, and attributes, effects and equipment are
- * synced: in the steady state the two tunings agree, which the server checks every tick anyway.
- *
- * @param profile          the active profile
- * @param allowed          which moves may be entered right now
- * @param runSpeed         value of {@code mubble:platformer_run_speed}
- * @param movementSpeed    value of the vanilla movement speed attribute, sprinting aside
- * @param speedRatio       how much faster than its base the vanilla movement speed is, sprinting aside:
- *                         speed and slowness scale every run speed through it
- * @param jumpHeight       value of {@code mubble:platformer_jump_height}, scaled by the vanilla jump
- *                         strength attribute and jump boost (see {@link #jumpStrengthScale})
- * @param gravity          value of the vanilla gravity attribute, see {@link #effectiveGravity}
- * @param airDrag          value of {@code mubble:platformer_air_drag}
- * @param airDragModifier  value of the vanilla air drag modifier attribute, see {@link #modifiedAirDrag}
- * @param airControl       value of {@code mubble:platformer_air_control}
- * @param coyoteTicks      value of {@code mubble:platformer_coyote_ticks}
- * @param rollBoost        value of {@code mubble:platformer_roll_boost}
- * @param wallSlideSpeed   value of {@code mubble:platformer_wall_slide_speed}
- * @param groundPoundSpeed value of {@code mubble:platformer_ground_pound_speed}
- * @param sneakingSpeed    value of the vanilla sneaking speed attribute
- * @param stepHeight       value of the vanilla step height attribute
- * @param levitation       amplifier of the levitation effect, or -1
- * @param slowFalling      whether slow falling is on, which lowers gravity on the way down
- * @param waterEfficiency  value of the vanilla water movement efficiency attribute: depth strider
- * @param dolphinsGrace    whether dolphin's grace is on
+ * The numbers one step runs on: the profile, through the attributes and effects the player has at
+ * that moment. Both sides build it from synced data, so they agree.
  */
 public record PlatformerTuning(
         PlatformerProfile profile,
@@ -65,7 +39,7 @@ public record PlatformerTuning(
         double waterEfficiency,
         boolean dolphinsGrace
 ) {
-    /** The most gravity slow falling leaves on the way down, as vanilla's {@code LivingEntity.getEffectiveGravity}. */
+    /** As vanilla's {@code LivingEntity.getEffectiveGravity}. */
     private static final double SLOW_FALLING_GRAVITY = 0.01D;
     private static final Identifier SPRINTING_MODIFIER = Identifier.withDefaultNamespace("sprinting");
 
@@ -98,10 +72,8 @@ public record PlatformerTuning(
     }
 
     /**
-     * How much higher than a plain vanilla jump the vanilla jump strength attribute and jump boost make
-     * a jump: vanilla takes off at their sum ({@code LivingEntity.getJumpPower}), and a height goes
-     * with the square of the take-off speed. The jump factor of the block underfoot, which vanilla
-     * also folds in there, is left to {@link PlatformerWorld#jumpFactor}.
+     * How much higher the vanilla jump strength and jump boost make a jump: vanilla takes off at
+     * their sum, and a height goes with the square of the take-off speed.
      */
     private static double jumpStrengthScale(Player player) {
         double strength = player.getAttributeValue(Attributes.JUMP_STRENGTH) + player.getJumpBoostPower();
@@ -109,10 +81,7 @@ public record PlatformerTuning(
         return ratio * ratio;
     }
 
-    /**
-     * The vanilla movement speed, without the sprinting bonus: the platformer layer has its own run, and
-     * only wants to hear about speed, slowness and whatever else modifies the walking pace.
-     */
+    /** Without the sprinting bonus: the layer has its own run. */
     private static double walkingSpeed(@Nullable AttributeInstance instance) {
         if (instance == null) {
             return 0.0D;
@@ -133,39 +102,27 @@ public record PlatformerTuning(
         return this.runSpeed * this.speedRatio;
     }
 
-    /** What horizontal speed keeps each tick in the air, the vanilla air drag modifier applied. */
     public double effectiveAirDrag() {
         return this.modifiedAirDrag(this.airDrag);
     }
 
-    /**
-     * {@code drag} with the vanilla air drag modifier attribute applied, the way vanilla applies it to
-     * its own air drags ({@code LivingEntity.computeModifiedFriction}): above 1 it takes more speed
-     * away, below 1 less, and at 0 none.
-     */
+    /** As vanilla applies it to its own drags, in {@code LivingEntity.computeModifiedFriction}. */
     public double modifiedAirDrag(double drag) {
         return Mth.clamp(1.0D - (1.0D - drag) * this.airDragModifier, 0.0D, 1.0D);
     }
 
-    /** Gravity of the states that are not a jump, before the vanilla gravity attribute scales it. */
     public double baseGravity() {
         return this.profile.physics().gravity().baseGravity();
     }
 
-    /**
-     * The vanilla gravity of the player, as {@code LivingEntity.getEffectiveGravity}: the gravity
-     * attribute, which slow falling lowers on the way down.
-     *
-     * @param falling whether the player is going down, or not up at least
-     */
+    /** As {@code LivingEntity.getEffectiveGravity}: slow falling lowers it on the way down. */
     public double effectiveGravity(boolean falling) {
         return falling && this.slowFalling ? Math.min(this.gravity, SLOW_FALLING_GRAVITY) : this.gravity;
     }
 
     /**
-     * How much the vanilla gravity scales the gravities of the profile, which are written against the
-     * default value of the gravity attribute: a gravity modifier, or slow falling, bends the platformer
-     * arcs in the same proportion as vanilla's.
+     * The profile's gravities are written against the default gravity attribute, so that a gravity
+     * modifier or slow falling bends them as it bends vanilla's.
      */
     public double gravityScale(boolean falling) {
         return this.effectiveGravity(falling) / Attributes.GRAVITY.value().getDefaultValue();

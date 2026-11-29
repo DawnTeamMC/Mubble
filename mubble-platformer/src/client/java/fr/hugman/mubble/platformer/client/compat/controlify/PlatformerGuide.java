@@ -16,24 +16,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.resources.Identifier;
 
 /**
- * The facts the button guide of Controlify reads while the platformer layer drives.
- * <p>
- * The rules of the guide are data, in {@code assets/controlify/contextual/guide/in_game.json}: one
- * per platformer binding and move, translated, shown with the glyph of whatever the binding is bound to:
- * a button shows the move it would start, see {@link PlatformerPreview}. Controlify's own entries of the
- * buttons the platformer layout takes leave the guide meanwhile, see {@link PlatformerControllerLayout#yields}.
+ * The facts Controlify's button guide reads while the layer drives. The rules are data, in
+ * {@code assets/controlify/contextual/guide/in_game.json}: a button shows the move it would start,
+ * see {@link PlatformerPreview}.
  */
 @Environment(EnvType.CLIENT)
 public final class PlatformerGuide {
-    /** The platformer layer drives. */
     public static final Identifier PLATFORMER = Mubble.id("platformer");
-    /** The orbit camera is on. */
     public static final Identifier ORBITING = Mubble.id("platformer_orbiting");
-    /** The player climbs, where crouch holds on. */
+    /** Where crouch holds on. */
     public static final Identifier CLIMBING = Mubble.id("platformer_climbing");
-    /** The player has a power-up to trigger. */
     public static final Identifier POWER_UP = Mubble.id("platformer_power_up");
-    /** The buttons the guide previews, by the name their facts use. */
     public static final List<Button> BUTTONS = List.of(
             new Button("jump", PlatformerInputFrame.JUMP),
             new Button("crouch", PlatformerInputFrame.CROUCH),
@@ -44,7 +37,6 @@ public final class PlatformerGuide {
     private PlatformerGuide() {
     }
 
-    /** The fact of {@code button} starting {@code move} if pressed now. */
     public static Identifier fact(String button, PlatformerMove move) {
         var id = PlatformerBuiltInRegistries.PLATFORMER_MOVE.getKey(move);
         return Mubble.id("platformer/" + button + "/" + (id == null ? "unknown" : id.getPath()));
@@ -74,7 +66,6 @@ public final class PlatformerGuide {
         }
     }
 
-    /** A button of the guide: the name its facts use, and its {@link PlatformerInputFrame} bit. */
     public record Button(String name, int action) {
     }
 }

@@ -13,9 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * While the orbit camera is in use, whatever turns the view (the mouse, the right stick of a
- * controller) turns the camera instead of the player. Only the rotation of the player is left alone,
- * rather than the whole turn, so that whatever else other mods do with a turn still happens.
+ * With the orbit camera, turning the view turns the camera instead of the player. Only the player's
+ * rotation is left alone, so that what other mods do with a turn still happens.
  */
 @Mixin(Entity.class)
 public class PlatformerEntityTurnMixin {

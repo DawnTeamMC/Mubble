@@ -7,9 +7,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvent;
 
-/**
- * Builds the cues of the shipped profiles: the platformer sounds, vanilla particles.
- */
 public final class CueBuilder {
     private Optional<Holder<SoundEvent>> sound = Optional.empty();
     private float volume = 1.0F;
@@ -73,13 +70,12 @@ public final class CueBuilder {
         return this;
     }
 
-    /** A light rumble of the controller of the player making the move. */
     public CueBuilder rumble(float strong, float weak, int ticks) {
         this.rumble = Optional.of(new Cue.Rumble(strong, weak, ticks, false));
         return this;
     }
 
-    /** A rumble scaled down by the speed of the cue, for landings. */
+    /** Scaled by the speed of the cue, for landings. */
     public CueBuilder rumbleBySpeed(float strong, float weak, int ticks) {
         this.rumble = Optional.of(new Cue.Rumble(strong, weak, ticks, true));
         return this;

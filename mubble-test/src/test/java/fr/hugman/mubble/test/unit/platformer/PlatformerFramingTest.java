@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
  * its height alone until the ground changes, and moving on brings the player back to the middle.
  */
 public class PlatformerFramingTest {
-    /** The run speed of the overworld profile, in blocks per tick. */
     private static final double RUN = 0.34D;
 
     @BeforeAll

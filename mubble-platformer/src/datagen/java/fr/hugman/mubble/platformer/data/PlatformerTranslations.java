@@ -7,8 +7,7 @@ import java.util.Map;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 
 /**
- * Every text of the platformer movement layer, in English and in French, side by side so that neither
- * language can miss a key the other has.
+ * Every text of the platformer layer, English and French side by side so that neither misses a key.
  */
 public final class PlatformerTranslations {
     private static final String M = Mubble.MOD_ID;
@@ -25,7 +24,6 @@ public final class PlatformerTranslations {
     public static Map<String, String[]> all() {
         var t = new LinkedHashMap<String, String[]>();
 
-        // keys
         t.put("key.category." + M + ".platformer", pair("Platformer Movement", "Déplacements plateforme"));
         t.put("key." + M + ".platformer_forward", pair("Move Forward", "Avancer"));
         t.put("key." + M + ".platformer_backward", pair("Move Backward", "Reculer"));
@@ -40,14 +38,12 @@ public final class PlatformerTranslations {
         t.put("key." + M + ".platformer_spin", pair("Spin", "Tourbillon"));
         t.put("key." + M + ".platformer_recenter", pair("Recenter Camera", "Recentrer la caméra"));
         t.put("key." + M + ".platformer_debug_hud", pair("Platformer Debug HUD", "Interface de débogage plateforme"));
-        // the controller bindings bringing back what the platformer layout moves aside, see PlatformerControllerLayout
         t.put("key." + M + ".platformer_power_up", pair("Trigger Power-Up (platformer layout)", "Déclencher le power-up (disposition plateforme)"));
         t.put("key." + M + ".platformer_inventory", pair("Inventory (platformer layout)", "Inventaire (disposition plateforme)"));
         t.put("key." + M + ".platformer_auto_camera", pair("Toggle Camera Follow (controller)", "Basculer le suivi de la caméra (manette)"));
         t.put("key." + M + ".platformer_auto_camera.description", pair("Whether the camera swings round behind the player as they move, playing on a controller.",
                 "Si la caméra revient derrière le joueur à mesure qu'il se déplace, en jouant à la manette."));
 
-        // the settings, in the settings of Mubble
         settings(t, "orbit_camera", "Orbit Camera", "Caméra orbitale",
                 "In the third person view from the back, the camera turns freely around the player, and the player moves relative to it.",
                 "En vue à la troisième personne de dos, la caméra tourne librement autour du joueur, qui se déplace par rapport à elle.");
@@ -83,7 +79,6 @@ public final class PlatformerTranslations {
         t.put("platformer." + M + ".settings.auto_camera_controller.on", pair("Camera follows the player", "La caméra suit le joueur"));
         t.put("platformer." + M + ".settings.auto_camera_controller.off", pair("Camera stays put", "La caméra reste en place"));
 
-        // moves
         t.put(move("walk"), pair("Walk", "Marche"));
         t.put(move("fall"), pair("Fall", "Chute"));
         t.put(move("land"), pair("Landing", "Atterrissage"));
@@ -113,14 +108,11 @@ public final class PlatformerTranslations {
         t.put(move("swim"), pair("Swim", "Nage"));
         t.put(move("swim_dash"), pair("Swim Dash", "Élan aquatique"));
         t.put(move("climb"), pair("Climb", "Escalade"));
-        // the button guide of a controller
         t.put("platformer." + M + ".guide.hold_on", pair("Hold On", "Se tenir"));
 
-        // the item
         t.put("item." + M + ".platformer_movement.tooltip", pair("Platformer movement when worn", "Déplacements plateforme une fois portées"));
         t.put("item." + M + ".platformer_movement.profile", pair("Profile: %s", "Profil : %s"));
 
-        // attributes
         t.put(attribute("platformer_run_speed"), pair("Platformer Run Speed", "Vitesse de course plateforme"));
         t.put(attribute("platformer_jump_height"), pair("Platformer Jump Height", "Hauteur de saut plateforme"));
         t.put(attribute("platformer_roll_boost"), pair("Platformer Roll Boost", "Relance de roulade plateforme"));
@@ -130,7 +122,6 @@ public final class PlatformerTranslations {
         t.put(attribute("platformer_wall_slide_speed"), pair("Platformer Wall Slide Speed", "Vitesse de glissade murale plateforme"));
         t.put(attribute("platformer_ground_pound_speed"), pair("Platformer Ground Pound Speed", "Vitesse de charge au sol plateforme"));
 
-        // commands
         t.put(command("source.invalid"), pair("Invalid platformer source: %s", "Source plateforme invalide : %s"));
         t.put(command("source.unknown"), pair("No player has a platformer source named %s", "Aucun joueur n'a de source plateforme nommée %s"));
         t.put(command("move.invalid"), pair("%s is not a platformer move", "%s n'est pas un mouvement plateforme"));

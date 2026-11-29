@@ -34,9 +34,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * {@code /platformer}: who has the platformer movement, under which profile and with which moves, for operators.
- */
 public class PlatformerCommand {
     private static final String TARGETS = "targets";
     private static final String TARGET = "target";
@@ -45,7 +42,6 @@ public class PlatformerCommand {
     private static final String MOVE = "move";
     private static final String PROFILE = "profile";
 
-    /** The id of the source {@code /platformer profile} manages. */
     public static final Identifier COMMAND_PROFILE_SOURCE = Mubble.id("command/profile");
 
     private static final DynamicCommandExceptionType INVALID_SOURCE = new DynamicCommandExceptionType(error -> Component.translatable("commands.mubble.platformer.source.invalid", error));
@@ -54,10 +50,7 @@ public class PlatformerCommand {
     private static final DynamicCommandExceptionType INVALID_PROFILE = new DynamicCommandExceptionType(profile -> Component.translatable("commands.mubble.platformer.profile.invalid", profile));
     private static final SimpleCommandExceptionType NOTHING_CHANGED = new SimpleCommandExceptionType(Component.translatable("commands.mubble.platformer.unchanged"));
 
-    /**
-     * The body of {@code /platformer source add}: a source without its id, and with a duration in
-     * ticks rather than an expiry date.
-     */
+    /** A source without its id, with a duration in ticks rather than an expiry. */
     private record SourceBody(Optional<ResourceKey<PlatformerProfile>> profile, Map<MoveSelector, AccessMode> moves, int priority, Optional<Integer> duration) {
         private static final Codec<SourceBody> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ResourceKey.codec(PlatformerRegistries.PLATFORMER_PROFILE).optionalFieldOf("profile").forGetter(SourceBody::profile),
@@ -102,7 +95,7 @@ public class PlatformerCommand {
                                 .then(profileArgument())));
     }
 
-    /** The profile to set, optionally followed by the mode every move gets; modes are literals so that clients need no custom argument type. */
+    /** Modes are literals, so that clients need no custom argument type. */
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, ResourceKey<PlatformerProfile>> profileArgument() {
         var argument = Commands.argument(PROFILE, ResourceKeyArgument.key(PlatformerRegistries.PLATFORMER_PROFILE))
                 .executes(cc -> setProfile(cc.getSource(), EntityArgument.getPlayers(cc, TARGETS), profileKey(cc.getArgument(PROFILE, ResourceKey.class)), Optional.empty()));

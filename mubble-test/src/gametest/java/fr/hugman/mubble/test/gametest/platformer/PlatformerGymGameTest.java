@@ -16,17 +16,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 /**
- * Every lane of the movement gym, as the gym command builds it, run flat out by a client over a real
- * connection: whatever the moves do against those blocks, the server has to agree with every step.
+ * Every lane of the movement gym run flat out over a real connection: the server has to agree with
+ * every step.
  */
 public class PlatformerGymGameTest {
     private static final String STRUCTURE = "mubble-gametest:platformer_gym_lane";
     private static final int TICKS = 160;
 
-    /**
-     * Runs east along the lane at full speed, mixing in everything the lane is about: jumps every so
-     * often, rolls, long jumps, ground pounds, spins, and turning back now and then.
-     */
     private static PlatformerInputFrame flatOut(PlatformerTestKit.Frames frames, int t) {
         frames.stick(t % 50 < 42 ? 1.0F : -1.0F, 0.0F).hold(SPRINT);
         return switch (t % 25) {

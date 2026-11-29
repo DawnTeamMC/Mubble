@@ -13,13 +13,10 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 
 /**
- * The rules of the button guide of Controlify while the platformer layer drives: for every platformer binding
- * and every move, the name of the move next to the glyph of the button, shown when the button would
- * start that move. The facts they read are contributed by the client, see {@code PlatformerGuide}. The
- * file adds to Controlify's own rules, and only names the bindings of the platformer layout.
+ * The rules of Controlify's button guide while the layer drives: the move each button would start,
+ * next to its glyph.
  */
 public class PlatformerControlifyProvider implements DataProvider {
-    /** The buttons of the guide: the name their facts use, their binding and their side of the screen. */
     private static final String[][] BUTTONS = {
             {"jump", "mubble:platformer_jump", "left"},
             {"crouch", "mubble:platformer_crouch", "left"},
@@ -52,7 +49,6 @@ public class PlatformerControlifyProvider implements DataProvider {
                         "platformer_move." + move.getNamespace() + "." + move.getPath()));
             }
         }
-        // the rest of the time, attack and use are for the hands, as Controlify words it
         rules.add(rule("mubble:platformer_attack", "right",
                 "controlify:looking_at_entity", Mubble.id("platformer").toString(),
                 "controlify.guide.ingame.attack"));

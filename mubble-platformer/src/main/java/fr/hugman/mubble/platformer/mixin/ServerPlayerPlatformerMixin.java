@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerPlayer.class)
 public class ServerPlayerPlatformerMixin {
     /**
-     * The server calls this itself when a client leaves the ground going up, to count the jump and
-     * charge for it. Under the platformer layer, the validated step already did both.
+     * The server counts and charges a jump when a client leaves the ground going up: under the
+     * layer, the validated step already did both.
      */
     @Inject(method = "jumpFromGround", at = @At("HEAD"), cancellable = true)
     private void mubble$noVanillaJump(CallbackInfo ci) {

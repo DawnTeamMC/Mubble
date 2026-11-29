@@ -7,20 +7,13 @@ import net.minecraft.world.level.block.Blocks;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Being on something to climb (a ladder, vines, scaffolding, powder snow in leather boots...), on the
- * numbers of vanilla climbing: the stick moves the player at walking pace, never faster than vanilla
- * lets a climber go sideways; pushing into a wall, or holding jump, climbs; otherwise the player slides
- * down, no faster than vanilla, and holding crouch holds on. The player lets go by walking off, or at
- * the top.
+ * Climbing, on the numbers of vanilla: pushing into the wall or holding jump climbs, crouch holds
+ * on, and the player otherwise slides down.
  */
 public class ClimbMove extends PlatformerMove {
-    /** Upward speed climbing gives, as vanilla's. */
     public static final MoveParam CLIMB_SPEED = MoveParam.speed("climb_speed", 0.2D);
-    /** The fastest the player goes sideways and slides down, on each axis, as vanilla's. */
     public static final MoveParam MAX_SPEED = MoveParam.speed("speed_cap", 0.15D);
-    /** Speed the stick adds or takes away every tick, sideways. */
     public static final MoveParam ACCEL = MoveParam.speed("side_accel", 0.05D);
-    /** How fast the body turns towards the stick, in degrees per tick. */
     public static final MoveParam TURN_SPEED = MoveParam.degrees("turn_speed", 20.0D);
 
     public ClimbMove(Properties properties) {
@@ -42,7 +35,6 @@ public class ClimbMove extends PlatformerMove {
     public void tick(MoveContext ctx) {
         var state = ctx.state();
         if (ctx.jumpBuffered()) {
-            // jump climbs here, it does not wait to jump once off
             ctx.consumeJump();
         }
 
@@ -55,9 +47,8 @@ public class ClimbMove extends PlatformerMove {
             ctx.turnFacing(ctx.stickYaw(), ctx.param(this, TURN_SPEED));
         }
 
-        // as vanilla: the player moves with the speed of the tick, no faster down than a climber
-        // slides, not at all while holding on; climbing sets the speed after the move, gravity follows.
-        // Crouch climbs down scaffolding, and sinks into powder snow, rather than holding on
+        // as vanilla: climbing sets the speed after the move. Crouch climbs down scaffolding and
+        // sinks into powder snow rather than holding on
         boolean falling = state.vy <= 0.0D;
         double vy = Math.max(state.vy, -max);
         var climbable = ctx.climbable();
@@ -71,7 +62,6 @@ public class ClimbMove extends PlatformerMove {
         state.vy = (vy - ctx.tuning().effectiveGravity(falling)) * ctx.tuning().modifiedAirDrag(LivingEntity.BASE_VERTICAL_AIR_DRAG);
     }
 
-    /** Off what there is to climb, the player stands or falls. */
     @Override
     @Nullable
     public PlatformerMove exit(MoveContext ctx) {
@@ -81,14 +71,12 @@ public class ClimbMove extends PlatformerMove {
         return ctx.state().grounded ? ctx.baseGroundMove() : PlatformerMoves.FALL;
     }
 
-    /** Reaching the ground is not a landing: the player is still on what they climb. */
     @Override
     @Nullable
     public PlatformerMove onLand(MoveContext ctx) {
         return null;
     }
 
-    /** Climbers take no fall damage, as in vanilla. */
     @Override
     public boolean negatesFallDamage(MoveContext ctx) {
         return true;

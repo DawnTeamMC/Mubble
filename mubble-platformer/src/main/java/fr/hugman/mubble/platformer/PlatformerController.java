@@ -33,19 +33,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The platformer movement layer of one player, on one side.
- * <p>
- * Every tick it works out what the sources of the player allow and whether the layer is on, and
- * keeps the simulation state in between steps. Without an active source it does nothing else: no
- * attribute is touched, no hook takes over, and vanilla movement, rendering and networking stay
- * exactly what they are.
- * <p>
- * While it is on, the layer suspends itself whenever vanilla movement has to take over (lava,
- * gliding, riding, flying, sleeping, dying, changing dimension) and comes back from a clean state once
- * that is over. Water and climbing are the layer's own: it swims and climbs on the numbers of vanilla.
+ * The platformer movement layer of one player, on one side. Without an active source it touches
+ * nothing, and vanilla stays exactly as it is.
  */
 public final class PlatformerController {
-    /** How many past steps a client keeps, to replay them on top of a correction from the server. */
     public static final int HISTORY_SIZE = 64;
 
     private final Player player;
@@ -55,9 +46,7 @@ public final class PlatformerController {
     @Nullable
     private PlatformerProfile profile;
     private boolean suspended;
-    /** Whether the player is in lava, see {@link #inLava()}. */
     private boolean inLava;
-    /** Whether the last step was taken with the orbit camera, see {@link #orbiting()}. */
     private boolean orbiting;
     private boolean needsReset = true;
 
@@ -78,12 +67,7 @@ public final class PlatformerController {
         return ((PlatformerPlayer) player).mubble$platformer();
     }
 
-    // -- the state of the layer -----------------------------------------------------------------
-
-    /**
-     * Brings the layer up to date with the sources of the player. Called at the start of every
-     * player tick, on both sides.
-     */
+    /** Called at the start of every player tick, on both sides. */
     public void tick() {
         var level = this.player.level();
         if (!level.isClientSide()) {
@@ -102,7 +86,6 @@ public final class PlatformerController {
         }
     }
 
-    /** Whether vanilla movement has to take over for now. */
     private boolean shouldSuspend() {
         var p = this.player;
         if (p.isDeadOrDying() || p.isSleeping() || p.isPassenger() || p.isSpectator() || p.isFallFlying() || p.getAbilities().flying) {
@@ -115,10 +98,8 @@ public final class PlatformerController {
     }
 
     /**
-     * Whether the player is in lava, where vanilla moves them. It starts in any lava, and only ends once
-     * out of it and standing on something: holding jump, vanilla lifts the player out of the surface and
-     * lets them fall back in, over and over, and the movement must not change hands with every bob.
-     * Water is the layer's own, see {@link fr.hugman.mubble.platformer.move.SwimMove}.
+     * Lava only lets go once the player is out of it and standing: holding jump, vanilla bobs them
+     * in and out of the surface, and the movement must not change hands with every bob.
      */
     private boolean inLava() {
         var p = this.player;
@@ -131,7 +112,7 @@ public final class PlatformerController {
         return this.inLava;
     }
 
-    /** Ends the moves cleanly: no state, pose or visual is left behind for vanilla to trip on. */
+    /** Leaves no state, pose or visual behind for vanilla to trip on. */
     private void stop() {
         this.state = new PlatformerState();
         this.needsReset = true;
@@ -141,9 +122,8 @@ public final class PlatformerController {
     }
 
     /**
-     * Puts the modifiers of the active profile on the attributes it sets, see {@link PlatformerAttributes#PROFILE},
-     * and takes them off once no profile is active. Checked every tick, so that a profile reloaded with
-     * other values, or a client told otherwise by the server, catches up right away.
+     * Checked every tick, so that a reloaded profile, or a client told otherwise by the server,
+     * catches up at once.
      */
     private void applyProfileModifiers() {
         if (!this.player.level().isClientSide()) {
@@ -166,7 +146,6 @@ public final class PlatformerController {
         }
     }
 
-    /** Whether a profile is active, suspended or not. */
     public boolean isActive() {
         return this.profile != null;
     }
@@ -175,7 +154,6 @@ public final class PlatformerController {
         return this.suspended;
     }
 
-    /** Whether the layer is driving the movement right now: a profile is active and nothing suspends it. */
     public boolean isDriving() {
         return this.profile != null && !this.suspended;
     }
@@ -206,8 +184,8 @@ public final class PlatformerController {
     }
 
     /**
-     * Whether {@code move} may be entered: allowed by the sources, supported by the profile, and, for
-     * the moves tagged {@code mubble:speed}, possible the way sprinting is.
+     * Allowed by the sources and the profile, and for {@code #mubble:speed} moves, possible the way
+     * sprinting is.
      */
     public boolean allows(PlatformerMove move) {
         if (move.isBase()) {
@@ -223,10 +201,7 @@ public final class PlatformerController {
         return true;
     }
 
-    /**
-     * Whether the player could sprint, as vanilla's {@code LocalPlayer.isSprintingPossible} has it: not
-     * while blind, nor, when the profile makes food count, while too hungry, unless they may fly.
-     */
+    /** As {@code LocalPlayer.isSprintingPossible}. */
     private boolean isSprintingPossible(PlatformerProfile profile) {
         if (this.player.isMobilityRestricted()) {
             return false;
@@ -245,16 +220,13 @@ public final class PlatformerController {
         return PlatformerTuning.of(this.player, Objects.requireNonNull(this.profile, "No active profile"), this::allows);
     }
 
-    /** Whether the hands are kept from attacking and using items by the current move. */
     public boolean handsBusy() {
         return this.isDriving() && this.profile.settingsOrDefault(this.state.move).handsBusy(this.state.move);
     }
 
     /**
-     * Whether a press of attack or use goes to the moves rather than to the hands: while crouch is
-     * held, where it rolls (on the ground, or on landing) or dashes (in water), and while the move
-     * keeps the hands busy, where it dives out of a ground pound or boosts a roll. The rest of the time
-     * the hands hit and use the item they hold.
+     * While crouch is held, and while the move keeps the hands busy (a dive out of a ground pound,
+     * a roll boost).
      */
     public boolean handsGoToMoves(boolean crouchHeld) {
         if (!this.isDriving()) {
@@ -271,10 +243,7 @@ public final class PlatformerController {
         return crouchHeld && (swimming ? this.allows(PlatformerMoves.SWIM_DASH) : this.allows(PlatformerMoves.ROLL));
     }
 
-    /**
-     * Whether the player took their last step with the orbit camera on: their hands then reach out
-     * where the body faces, which is never a block, see {@link PlatformerInteraction}.
-     */
+    /** Then the hands reach out where the body faces, never at a block. */
     public boolean orbiting() {
         return this.isDriving() && this.orbiting;
     }
@@ -287,8 +256,6 @@ public final class PlatformerController {
         return this.isDriving() ? this.profile.interaction() : InteractionPolicy.FULL;
     }
 
-    // -- starting over --------------------------------------------------------------------------
-
     public boolean needsReset() {
         return this.needsReset;
     }
@@ -297,15 +264,11 @@ public final class PlatformerController {
         this.needsReset = true;
     }
 
-    /** Calls the reset off: the state was just set from outside, and is the one to go on from. */
     public void clearReset() {
         this.needsReset = false;
     }
 
-    /**
-     * Starts the simulation over from what the entity looks like right now: on the ground or not,
-     * moving as fast as it does (within the safety ceiling), facing where it faces.
-     */
+    /** Starts the simulation over from what the entity looks like now. */
     public void resetFromEntity() {
         var fresh = new PlatformerState();
         fresh.grounded = this.player.onGround();
@@ -328,12 +291,6 @@ public final class PlatformerController {
         this.writtenVelocity = velocity;
     }
 
-    // -- effects of a step ----------------------------------------------------------------------
-
-    /**
-     * What a step costs and counts on the server: exhaustion when the profile charges for its moves,
-     * the jump statistic for every jump.
-     */
     public void applyServerEffects(MoveContext ctx) {
         var profile = ctx.profile();
         for (var event : this.state.events) {
@@ -366,10 +323,6 @@ public final class PlatformerController {
         }
     }
 
-    /**
-     * A ground pound landing pounds the blocks under the feet, every one the player stands on: those
-     * that care, such as the bricks and question blocks of Super Mario, react, see {@link PoundableBlock}.
-     */
     private void poundBlocksUnder(Vec3 feet) {
         var box = this.world.box(feet, Pose.STANDING);
         var level = this.player.level();
@@ -382,7 +335,6 @@ public final class PlatformerController {
         }
     }
 
-    /** Publishes the move to the other players, when it changed. */
     public void updateVisual() {
         var platformerPlayer = (PlatformerPlayer) this.player;
         var current = platformerPlayer.mubble$platformerVisual();
@@ -395,8 +347,6 @@ public final class PlatformerController {
             platformerPlayer.mubble$setPlatformerVisual(new PlatformerVisual(this.state.move, this.state.moveSeq, intensity, this.access.profile().orElse(null)));
         }
     }
-
-    // -- the predicting side --------------------------------------------------------------------
 
     public int nextTick() {
         return this.nextTick++;
@@ -422,51 +372,37 @@ public final class PlatformerController {
     }
 
     /**
-     * One step as the predicting side took it, kept to be replayed.
-     *
-     * @param frame   the input of the step
-     * @param from    where the step started
-     * @param result  what the world did with it
-     * @param impulse the velocity something outside the simulation set right before the step, if any
+     * One step as the predicting side took it, kept to be replayed. {@code impulse} is the velocity
+     * something outside the simulation set right before it.
      */
     public record HistoryEntry(PlatformerInputFrame frame, Vec3 from, MoveResult result, Optional<Vec3> impulse) {
     }
-
-    // -- the validating side --------------------------------------------------------------------
 
     public Validation validation() {
         return this.validation;
     }
 
-    /** What the server remembers about the movement of a player it validates. */
     public static final class Validation {
-        /** How many steps of a player the server takes in within one tick of its own: enough for a client catching up after a stall. */
+        /** Enough for a client catching up after a stall. */
         public static final int MAX_STEPS_PER_TICK = 20;
 
-        /** Where the last validated step left the player, which the next vanilla move packet has to match. */
+        /** Which the next vanilla move packet has to match. */
         @Nullable
         public Vec3 expectedPosition;
-        /** Game time of the last push the server gave the player: knockback, explosion... */
+        /** Knockback, explosions... */
         public long lastImpulseTime = Long.MIN_VALUE;
-        /** How strong that push was, in blocks per tick. */
         public double lastImpulseStrength;
-        /** How much of the free impulse budget is spent, in blocks per tick, as of {@link #freeImpulseTime}. */
         public double freeImpulseSpent;
-        /** Game time of the last free impulse taken in. */
         public long freeImpulseTime;
-        /** The tick number of the last input frame processed: the next one has to come after it. */
         public int lastTick = -1;
-        /** The server tick steps are being counted on, and how many it took in so far, see {@link #takesStep}. */
         private int stepsTick = -1;
         private int steps;
-        /** Whether the last vanilla move packet was announced by a validated step, which keeps the floating kick off. */
+        /** Which keeps the floating kick off. */
         public boolean vouched;
-        /** Whether the teleport being sent is a rejection from the validator itself. */
         public boolean ownTeleport;
         public int accepted;
         public int rejected;
         public int corrected;
-        /** Why the last rejected step was rejected, for whoever investigates. */
         @Nullable
         public String lastRejection;
 
@@ -477,9 +413,7 @@ public final class PlatformerController {
         }
 
         /**
-         * Counts one more step on the server tick {@code serverTick}.
-         *
-         * @return whether the server takes it in: past {@link #MAX_STEPS_PER_TICK}, steps are left unanswered
+         * Past {@link #MAX_STEPS_PER_TICK} steps in one server tick, the rest are left unanswered.
          */
         public boolean takesStep(int serverTick) {
             if (serverTick != this.stepsTick) {
@@ -495,12 +429,7 @@ public final class PlatformerController {
             this.lastImpulseTime = gameTime;
         }
 
-        /**
-         * Takes {@code amount} out of the free impulse budget, which fills back up by {@code recovery}
-         * every tick, up to {@code budget}.
-         *
-         * @return whether the budget had that much left
-         */
+        /** The budget fills back up by {@code recovery} every tick, up to {@code budget}. */
         public boolean spendFreeImpulse(long gameTime, double amount, double budget, double recovery) {
             long elapsed = Math.max(0L, gameTime - this.freeImpulseTime);
             double spent = Math.max(0.0D, this.freeImpulseSpent - elapsed * recovery);

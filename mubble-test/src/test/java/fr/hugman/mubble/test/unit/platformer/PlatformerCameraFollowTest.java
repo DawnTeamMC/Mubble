@@ -16,13 +16,10 @@ import org.junit.jupiter.api.Test;
  * at it, and always without a jolt.
  */
 public class PlatformerCameraFollowTest {
-    /** The walk and run speeds of the overworld profile, in blocks per tick, and a roll. */
     private static final double WALK = 0.216D;
     private static final double RUN = 0.34D;
     private static final double ROLL = 0.6D;
-    /** The default top rate, in degrees per second. */
     private static final double TOP = 90.0D;
-    /** One step a tick. */
     private static final double TICK = 0.05D;
 
     @BeforeAll
@@ -30,7 +27,7 @@ public class PlatformerCameraFollowTest {
         Registrations.registerEverything();
     }
 
-    /** The camera, looking north, following a player going east at a speed for some seconds: how far it turned, in degrees. */
+    /** How far the camera, looking north, turned following a player going east, in degrees. */
     private static float sideways(PlatformerCameraFollow follow, float yaw, double speed, double seconds) {
         for (int i = 0; i < Math.round(seconds / TICK); i++) {
             yaw += follow.step(yaw, 90.0F, speed, RUN, TOP, TICK);

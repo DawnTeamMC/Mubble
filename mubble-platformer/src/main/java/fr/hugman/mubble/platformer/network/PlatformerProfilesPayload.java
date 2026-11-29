@@ -10,10 +10,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 
-/**
- * The current values of every platformer profile, sent on join and after each {@code /reload}, see
- * {@link fr.hugman.mubble.platformer.PlatformerProfiles}.
- */
+/** Every profile's current values, sent on join and after each {@code /reload}. */
 public record PlatformerProfilesPayload(Map<ResourceKey<PlatformerProfile>, PlatformerProfile> profiles) implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, PlatformerProfilesPayload> STREAM_CODEC = ByteBufCodecs.<RegistryFriendlyByteBuf, ResourceKey<PlatformerProfile>, PlatformerProfile, Map<ResourceKey<PlatformerProfile>, PlatformerProfile>>map(
             HashMap::new,

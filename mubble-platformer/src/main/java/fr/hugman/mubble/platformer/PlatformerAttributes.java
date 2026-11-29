@@ -20,13 +20,9 @@ import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The attributes of the platformer movement layer.
- * <p>
- * Each one is a number gameplay is expected to tweak: perks, items, Vessels and effects do it with
- * plain vanilla attribute modifiers. While a profile is active, it puts a transient modifier of its own
- * on these attributes (see {@link #PROFILE}), which brings them to the values of the profile, so a
- * modifier always reads relative to the profile in use. Without an active profile they sit at their
- * defaults and nothing reads them.
+ * Attributes gameplay can tweak with plain vanilla modifiers. The active profile sets them through
+ * a transient modifier of its own ({@link #PROFILE}), so that other modifiers read relative to the
+ * profile.
  */
 public class PlatformerAttributes {
     public static final Holder<Attribute> PLATFORMER_RUN_SPEED = register("platformer_run_speed", 0.4D, 0.0D, 4.0D);
@@ -38,23 +34,16 @@ public class PlatformerAttributes {
     public static final Holder<Attribute> PLATFORMER_WALL_SLIDE_SPEED = register("platformer_wall_slide_speed", 0.15D, 0.0D, 4.0D);
     public static final Holder<Attribute> PLATFORMER_GROUND_POUND_SPEED = register("platformer_ground_pound_speed", 1.2D, 0.0D, 8.0D);
 
-    /** Every platformer attribute, in a stable order. */
     public static final List<Holder<Attribute>> PLATFORMER = List.of(
             PLATFORMER_RUN_SPEED, PLATFORMER_JUMP_HEIGHT, PLATFORMER_ROLL_BOOST, PLATFORMER_AIR_DRAG,
             PLATFORMER_AIR_CONTROL, PLATFORMER_COYOTE_TICKS, PLATFORMER_WALL_SLIDE_SPEED, PLATFORMER_GROUND_POUND_SPEED
     );
 
-    /** The id of the modifiers the active profile puts on the attributes it sets. */
     public static final Identifier PROFILE_MODIFIER_ID = Mubble.id("platformer_profile");
 
     /**
-     * The modifier the active profile puts on each attribute it sets. They are transient: nothing of the
-     * profile is saved with the player, and they come and go with the profile.
-     * <p>
-     * A platformer attribute takes the value of the profile: the modifier adds the gap between it and the
-     * default. Being added to the base, it is scaled along with it by the modifiers that multiply the base.
-     * The fall damage of the profile goes on the attributes of vanilla, which read it where vanilla
-     * hurts a falling player, along with whatever else changes them.
+     * Adds the gap between the value of the profile and the default, so that modifiers multiplying
+     * the base scale it too. Transient: nothing of the profile is saved with the player.
      */
     public static final Map<Holder<Attribute>, Function<PlatformerProfile, AttributeModifier>> PROFILE = Map.ofEntries(
             value(PLATFORMER_RUN_SPEED, profile -> profile.physics().ground().runSpeed()),
@@ -74,7 +63,6 @@ public class PlatformerAttributes {
         return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Mubble.id(path), attribute);
     }
 
-    /** An attribute the profile gives a value of its own. */
     private static Map.Entry<Holder<Attribute>, Function<PlatformerProfile, AttributeModifier>> value(Holder<Attribute> attribute, ToDoubleFunction<PlatformerProfile> value) {
         double defaultValue = attribute.value().getDefaultValue();
         return modifier(attribute, AttributeModifier.Operation.ADD_VALUE, profile -> value.applyAsDouble(profile) - defaultValue);
@@ -85,8 +73,8 @@ public class PlatformerAttributes {
     }
 
     /**
-     * Puts the platformer attributes of {@code player} back to their defaults, once per player: the
-     * profile used to write its values in their base, which saves from back then still carry.
+     * Saves from before the modifier carry the values of the profile in their base: put back to the
+     * defaults, once per player.
      */
     public static void resetLegacyBases(Player player) {
         if (player.hasAttached(PlatformerAttachments.LEGACY_BASES_RESET)) {

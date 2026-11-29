@@ -38,9 +38,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.data.worldgen.BootstrapContext;
 
 /**
- * The profiles shipped with Mubble: {@code mubble:trial} at full strength, and {@code mubble:overworld},
- * slightly softer and charging food for its moves. Every number lives here, and ends up in the
- * generated profile files.
+ * The shipped profiles: {@code mubble:trial} at full strength, and {@code mubble:overworld}, softer
+ * and charging food.
  */
 public class PlatformerProfileProvider extends FabricDynamicRegistryProvider {
     public PlatformerProfileProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
@@ -62,7 +61,6 @@ public class PlatformerProfileProvider extends FabricDynamicRegistryProvider {
         context.register(PlatformerProfileIds.OVERWORLD, overworld());
     }
 
-    /** The full values, from the design table. */
     public static PlatformerProfile trial() {
         return new PlatformerProfile(
                 physics(0.40D, 1.0D, 4.0D),
@@ -76,7 +74,7 @@ public class PlatformerProfileProvider extends FabricDynamicRegistryProvider {
         );
     }
 
-    /** The same moves, a slower run, jumps 10% lower, a lower safety ceiling for chunk loading, and food costs. */
+    /** A slower run, jumps 10% lower, a lower safety ceiling for chunk loading, and food costs. */
     public static PlatformerProfile overworld() {
         return new PlatformerProfile(
                 physics(0.34D, 0.9D, 2.0D),
@@ -106,10 +104,10 @@ public class PlatformerProfileProvider extends FabricDynamicRegistryProvider {
     }
 
     private static Map<PlatformerMove, MoveSettings> moves(boolean costs) {
-        // only the overworld charges food: the trial lists the same moves at no cost
         UnaryOperator<Float> cost = amount -> costs ? amount : 0.0F;
         var dust = cue().surface(5).spread(0.25F).speed(0.04F);
-        // rumbles stay light, a hint more than a shake: a tap of the high frequency motor for a jump, a thud of the low one for an impact
+        // rumbles stay light: a tap of the high frequency motor for a jump, a thud of the low one
+        // for an impact
         var landing = cue().surface(2).perSpeed(14.0F).spread(0.35F).speed(0.06F).rumbleBySpeed(0.15F, 0.075F, 3);
 
         List<MoveBuilder> builders = List.of(
@@ -196,7 +194,7 @@ public class PlatformerProfileProvider extends FabricDynamicRegistryProvider {
                         .exhaustion(cost.apply(0.1F))
                         .cue(CueEvent.START, cue().sound(PlatformerSounds.SWIM_DASH, 0.4F, 1.4F).particle(ParticleTypes.BUBBLE, 10).shape(CueShape.TRAIL).spread(0.3F).speed(0.08F).rumble(0.05F, 0.15F, 3))
                         .cue(CueEvent.TICK, cue().particle(ParticleTypes.BUBBLE, 2).shape(CueShape.TRAIL).spread(0.2F).speed(0.05F).interval(2)),
-                // the steps of a climber already sound as in vanilla
+                // a climber's steps already sound as in vanilla
                 move(PlatformerMoves.CLIMB)
         );
 

@@ -9,14 +9,9 @@ import java.util.Optional;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A sequence of input frames, with what the world did with each step, as recorded from a player.
- * <p>
- * Played back through the client path, the inputs alone rebuild the trajectory; played back through
- * the server path, the recorded results stand in for the client. Both have to agree, step for step,
- * which is the whole point of sharing the simulation.
- *
- * @param start the position the recording starts from, relative to wherever it is played back
- * @param steps the recorded steps
+ * Input frames recorded from a player, with what the world did with each step. Played back through
+ * the client path the inputs rebuild the trajectory, through the server path the results stand in
+ * for the client: both have to agree.
  */
 public record PlatformerRecording(Vec3 start, List<Step> steps) {
     public static final Codec<PlatformerInputFrame> FRAME_CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -40,12 +35,6 @@ public record PlatformerRecording(Vec3 start, List<Step> steps) {
             Codec.BOOL.fieldOf("vertical_collision").forGetter(MoveResult::verticalCollision)
     ).apply(instance, MoveResult::new));
 
-    /**
-     * @param frame       the input of the step
-     * @param from        where the step started, relative to the start of the recording
-     * @param result      what the world did with the step, if it was recorded
-     * @param fingerprint the fingerprint of the state after the step, if it was recorded
-     */
     public record Step(PlatformerInputFrame frame, Vec3 from, Optional<MoveResult> result, Optional<Long> fingerprint) {
         public static final Codec<Step> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 FRAME_CODEC.fieldOf("frame").forGetter(Step::frame),

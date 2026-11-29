@@ -6,12 +6,10 @@ import fr.hugman.mubble.platformer.move.PlatformerMove;
 import net.minecraft.resources.ResourceKey;
 
 public class PlatformerMoveIds {
-    // the states that are not moves of their own
     public static final ResourceKey<PlatformerMove> WALK = createKey("walk");
     public static final ResourceKey<PlatformerMove> FALL = createKey("fall");
     public static final ResourceKey<PlatformerMove> LAND = createKey("land");
 
-    // tier 1
     public static final ResourceKey<PlatformerMove> RUN = createKey("run");
     public static final ResourceKey<PlatformerMove> SKID = createKey("skid");
     public static final ResourceKey<PlatformerMove> JUMP = createKey("jump");
@@ -26,7 +24,6 @@ public class PlatformerMoveIds {
     public static final ResourceKey<PlatformerMove> WALL_SLIDE = createKey("wall_slide");
     public static final ResourceKey<PlatformerMove> WALL_JUMP = createKey("wall_jump");
 
-    // tier 2
     public static final ResourceKey<PlatformerMove> ROLL = createKey("roll");
     public static final ResourceKey<PlatformerMove> ROLL_JUMP = createKey("roll_jump");
     public static final ResourceKey<PlatformerMove> LONG_JUMP = createKey("long_jump");
@@ -35,16 +32,13 @@ public class PlatformerMoveIds {
     public static final ResourceKey<PlatformerMove> DIVE = createKey("dive");
     public static final ResourceKey<PlatformerMove> ROLLOUT = createKey("rollout");
 
-    // tier 3
     public static final ResourceKey<PlatformerMove> SPIN = createKey("spin");
     public static final ResourceKey<PlatformerMove> VAULT = createKey("vault");
     public static final ResourceKey<PlatformerMove> SLIDE = createKey("slide");
 
-    // water
     public static final ResourceKey<PlatformerMove> SWIM = createKey("swim");
     public static final ResourceKey<PlatformerMove> SWIM_DASH = createKey("swim_dash");
 
-    // climbing
     public static final ResourceKey<PlatformerMove> CLIMB = createKey("climb");
 
     private static ResourceKey<PlatformerMove> createKey(String path) {

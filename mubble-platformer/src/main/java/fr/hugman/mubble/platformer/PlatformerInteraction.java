@@ -10,13 +10,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * What the hands may do under the platformer layer: nothing during a move flagged {@code hands_busy},
- * and whatever the {@link InteractionPolicy} of the profile allows the rest of the time. With the
- * orbit camera on, the hands reach out where the body faces, level with the horizon: they hit and
- * use items, and never mine, place nor use a block, whatever the policy.
- * <p>
- * The callbacks fire on both sides, so that a client never swings at something the server would
- * refuse anyway.
+ * What the hands may do: nothing during a move with busy hands, and what the
+ * {@link InteractionPolicy} of the profile allows otherwise. With the orbit camera, never a block.
+ * Checked on both sides, so that a client never swings at what the server refuses.
  */
 public final class PlatformerInteraction {
     private PlatformerInteraction() {
@@ -31,7 +27,6 @@ public final class PlatformerInteraction {
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !refused(player, Kind.BLOCK));
     }
 
-    /** Whether {@code player} may not do something of {@code kind} right now. */
     public static boolean refused(Player player, Kind kind) {
         var controller = PlatformerController.of(player);
         if (!controller.isDriving()) {
@@ -50,13 +45,10 @@ public final class PlatformerInteraction {
     }
 
     public enum Kind {
-        /** Hitting an entity. */
         ATTACK,
-        /** Using the item in hand on nothing in particular: a bow, food, a shield. */
+        /** On nothing in particular: a bow, food, a shield. */
         USE_ITEM,
-        /** Mining, placing and using blocks. */
         BLOCK,
-        /** Using an entity: trading, feeding, riding. */
         ENTITY
     }
 }

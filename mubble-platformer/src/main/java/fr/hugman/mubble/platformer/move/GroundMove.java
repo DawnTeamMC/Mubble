@@ -3,16 +3,10 @@ package fr.hugman.mubble.platformer.move;
 import fr.hugman.mubble.platformer.sim.MoveContext;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Moving about on the ground: walking, running, and the landing that leads back to either.
- * <p>
- * Running is the move; walking is what the ground is without it, at the vanilla pace. Both share the
- * same locomotion, only the speed they aim for differs.
- */
+/** Walking, running, and the landing that leads back to either. */
 public class GroundMove extends PlatformerMove {
-    /** Food exhaustion per block travelled, when the profile charges for its moves. */
     public static final MoveParam EXHAUSTION_PER_BLOCK = MoveParam.factor("exhaustion_per_block", 0.0D);
-    /** Speed gained per block of step-down hugged, see {@link MoveContext#hugGround}. */
+    /** See {@link MoveContext#hugGround}. */
     public static final MoveParam SLOPE_GAIN = MoveParam.factor("slope_gain", 0.02D);
 
     private final Variant variant;

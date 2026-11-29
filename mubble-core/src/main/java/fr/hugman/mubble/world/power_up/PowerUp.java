@@ -59,9 +59,6 @@ public record PowerUp(
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<PowerUp>> STREAM_CODEC = ByteBufCodecs.holder(MubbleRegistries.POWER_UP, DIRECT_STREAM_CODEC);
     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<Holder<PowerUp>>> OPTIONAL_STREAM_CODEC = ByteBufCodecs.optional(STREAM_CODEC);
 
-    /**
-     * @return whether triggering the power-up shoots where the player looks, see {@link PowerUpAction#aims()}.
-     */
     public boolean aims() {
         return this.action.map(action -> action.value().aims()).orElse(false);
     }
