@@ -2,39 +2,25 @@
 title: Platformer movement
 ---
 
-**Platformer movement** is a way of moving around inspired by 3D platformers. It gives the player a set of acrobatic [moves]($platformer_movement/moves) (chained jumps, backflips, long jumps, ground pounds, dives, rolls, wall jumps, ledge grabs and spins) and an [orbit camera]($platformer_movement/camera) that turns freely around them.
-
-It stays Minecraft: the player keeps the same hitbox, collides with the same blocks and plays by the same rules as everyone else. A player who does not have platformer movement moves exactly as in vanilla.
+**Platformer movement** gives the player the moves of a 3D platformer (chained jumps, backflips, long jumps, ground pounds, dives, rolls, wall jumps, ledge grabs and spins) and an [orbit camera]($platformer_movement/camera). The player keeps the vanilla hitbox, collisions and rules, and a player without it plays vanilla.
 
 ## Pages
 
-- [Moves]($platformer_movement/moves): every move, how to perform it and how high it goes.
-- [Swimming and climbing]($platformer_movement/swimming_and_climbing): moving in water and on ladders.
-- [Items and blocks]($platformer_movement/items_and_blocks): attacking, using items, and the blocks that react to the player.
-- [Controls]($platformer_movement/controls): the keys and controller buttons.
+- [Moves]($platformer_movement/moves): every move and how to perform it.
+- [Swimming and climbing]($platformer_movement/swimming_and_climbing)
+- [Items and blocks]($platformer_movement/items_and_blocks): fighting, using items, and the blocks that react to moves.
+- [Controls]($platformer_movement/controls): keyboard and controller.
 - [Camera]($platformer_movement/camera): the orbit camera and its settings.
 - [Data packs]($platformer_movement/data_packs): giving platformer movement to players, commands, profiles and tags.
 - [Resource packs]($platformer_movement/resource_packs): animations and sounds.
 
 ## When it applies
 
-Platformer movement drives the player as soon as something gives it to them. Which moves are available depends on what gave it; walking, falling and landing are always available.
-
-Vanilla movement takes over for as long as the player:
-
-- is dead or sleeping
-- rides an entity, such as a boat, a horse or a minecart
-- is in Spectator mode
-- glides with an elytra
-- flies in Creative mode
-- is in lava
-- changes dimension
-
-Platformer movement picks up again on its own once none of these apply. Water and ladders are not on the list: platformer movement has its own [swimming and climbing]($platformer_movement/swimming_and_climbing).
+A command, an item or another mod gives platformer movement to a player, see [Data packs]($platformer_movement/data_packs). Vanilla movement takes over while the player is dead, sleeping, riding, gliding, flying, in Spectator mode, in lava or changing dimension, and platformer movement comes back afterwards.
 
 ## Profiles
 
-How platformer movement plays depends on its **profile**, which comes with whatever gives platformer movement. Mubble comes with two:
+A profile sets how platformer movement plays. Mubble comes with two:
 
 | | Overworld | Trial |
 |---|---|---|
@@ -43,60 +29,24 @@ How platformer movement plays depends on its **profile**, which comes with whate
 | Jump heights | 90% | 100% |
 | Food | Moves cost food | Free |
 | Fall damage | Starts 3 blocks later than in vanilla | None |
-| Interactions | Everything vanilla allows | Fighting and using items only: blocks and entities cannot be mined, placed or used |
+| Interactions | Everything | Fighting and using items only |
 
-For comparison, vanilla walking is 4.3 blocks/s and vanilla sprinting 5.6 blocks/s.
+Vanilla walking is 4.3 blocks/s, and sprinting 5.6 blocks/s.
 
-## Food
+## Food, fall damage and effects
 
-With the Overworld profile, moves cost food the way vanilla actions do. Each move adds some exhaustion when it starts, and running adds 0.08 exhaustion per block, a little less than vanilla sprinting.
+- With the Overworld profile, moves cost food as vanilla actions do. The speed moves (running, rolls, roll jumps, long jumps, dives and slides) need more than 3 drumsticks, as sprinting does.
+- Ground pounds, dives, landing into a roll, bounces, swimming and climbing never take fall damage.
+- Effects and attributes work as in vanilla: Jump Boost, Slow Falling, Levitation, Speed, Slowness, Depth Strider, Dolphin's Grace, and the attributes that equipment and other mods change. Blindness rules out the speed moves, as it rules out sprinting.
 
-The speed moves (running, rolls, roll jumps, long jumps, dives and slides) need more than 6 hunger points (3 drumsticks), as sprinting does. With 6 or less, the player only walks. Whatever the profile, a blind player only walks too.
+## Animations
 
-> [!NOTE]- Exhaustion of each move
-> | Move | Exhaustion |
-> |---|---|
-> | Jump, ground pound, spin, vault | 0.05 |
-> | Double jump | 0.07 |
-> | Triple jump, backflip, side somersault, ground pound jump, wall jump, dive, roll, roll jump, swim dash | 0.1 |
-> | Long jump | 0.2 |
-> | Running | 0.08 per block |
->
-> In vanilla, a jump costs 0.05, a sprinting jump 0.2 and sprinting 0.1 per block.
-
-## Fall damage
-
-With the Overworld profile, fall damage starts 3 blocks later than in vanilla: after a 6-block fall instead of 3. With the Trial profile, falls never hurt.
-
-Some landings never hurt, whatever the profile:
-
-- the end of a [ground pound]($platformer_movement/moves#ground-pound) or a [dive]($platformer_movement/moves#dive)
-- a [roll]($platformer_movement/moves#roll) started right as the player lands
-- a bounce on a [slime block]($platformer_movement/items_and_blocks#blocks)
-- [swimming and climbing]($platformer_movement/swimming_and_climbing)
-
-## Status effects
-
-Effects work as they do in vanilla, scaled to the moves:
-
-| Effect | With platformer movement |
-|---|---|
-| Jump Boost | Every jump takes off faster, as in vanilla: 53% higher at level I, 118% higher at level II |
-| Slow Falling | Gravity drops to an eighth on the way down, as in vanilla: falls are slow and reach no more than 9.8 blocks/s |
-| Levitation | The player rises as in vanilla |
-| Speed, Slowness | The running speed changes as the vanilla walking speed does |
-| Blindness | No speed moves, as no sprinting in vanilla |
-
-So do the vanilla attributes that equipment, enchantments and other mods change: jump strength and gravity bend every jump, movement efficiency (Soul Speed) undoes the slowdown of soul sand, and the air drag modifier and friction modifier change how the air and the ground hold the player. Depth Strider and Dolphin's Grace work as in vanilla, see [Swimming]($platformer_movement/swimming_and_climbing#swimming).
-
-## Animations and effects
-
-Moves animate the whole player, for everyone to see: flips and spins, the body stretching on take-offs and squashing on landings. The model eases from one animation into the next instead of snapping. Walking, running and crouching keep the vanilla animations.
-
-Moves also show particles, which every player nearby sees. On a controller, they make it [rumble]($platformer_movement/controls#rumble) lightly.
+Moves animate the player for everyone to see, show particles, and make a controller [rumble]($platformer_movement/controls#rumble) lightly.
 
 ## Multiplayer
 
-Platformer movement works the same in single player and on servers. The server checks every move against the player's input, and sends back a player whose movement does not match.
+Platformer movement works the same on servers: the server checks every move, and sends back a player whose movement does not match their input. A few limits:
 
-On a laggy connection, more than 3 seconds behind, the server's correction of a player shows as a snap. Mods that move players in their own way, such as grappling hooks or conveyor belts, can get their moves sent back, and mods that animate or replace the player model, such as emote mods, may not show the animations of the moves.
+- On a connection more than 3 seconds behind, corrections show as a snap.
+- Mods that move players in their own way, such as grappling hooks, can get their moves sent back.
+- Mods that animate the player model, such as emote mods, may hide the animations of the moves.

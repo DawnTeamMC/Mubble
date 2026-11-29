@@ -2,17 +2,14 @@
 title: Data packs
 ---
 
-Who gets [platformer movement]($platformer_movement/overview), with which moves and how they play, is data: sources, profiles and tags, which data packs, commands and items set. Everything is in the `mubble` namespace.
+Who gets platformer movement, and how it plays, is data. Everything is in the `mubble` namespace.
 
 ## Giving platformer movement
 
-Three things decide, for each player, whether platformer movement drives them and which moves they have:
+- **Sources** give a profile and moves, with a priority and an optional duration. They come from [commands](#commands), [items](#item-component) or other mods.
+- **Unlocks** are the moves a player owns, from `/platformer unlock`, the `mubble:platformer_move` reward or other mods.
 
-- **Sources** give a profile and moves, with a priority, and for a while if they say so. They come from [commands](#commands), from items with the [platformer movement component](#item-component), or from other mods, and stay on the player through death.
-- **Unlocks** are the moves the player owns. They come from `/platformer unlock`, from the `mubble:platformer_move` reward, or from other mods, and stay on the player through death.
-- **The profile** is the one named by the source with the highest priority.
-
-For each move, the sources naming it combine as `deny` > `force` > `enable`:
+Both stay through death. The profile is the one of the source with the highest priority, and each move takes the strongest mode the sources give it:
 
 | Mode | The move is |
 |---|---|
@@ -21,11 +18,11 @@ For each move, the sources naming it combine as `deny` > `force` > `enable`:
 | `enable` | available if the player owns it |
 | *(none)* | not available |
 
-Platformer movement drives the player once a profile is chosen and at least one move is available. Walking, falling, landing, swimming and climbing are always there then. Owning a move also gives the parts of it: the ground pound gives its landing, the ledge grab its climb, and the dive its rollout and the swim dash.
+Platformer movement is on once there is a profile and at least one move. Owning a move gives its parts too: the ground pound its landing, the ledge grab its climb, the dive its rollout and the swim dash.
 
 ### Item component
 
-An item with the `mubble:platformer_movement` component gives platformer movement while it is in one of its slots, a vanilla slot group such as `feet` or `hand`:
+An item with this component gives platformer movement while in one of its `slots`, a vanilla slot group:
 
 ```json
 "mubble:platformer_movement": {
@@ -35,7 +32,7 @@ An item with the `mubble:platformer_movement` component gives platformer movemen
 }
 ```
 
-`moves` takes moves (`mubble:dive`) or [move tags](#tags), set to `enable` or `force`. Each item is a source of priority 0.
+`moves` takes moves or [move tags](#tags), set to `enable` or `force`. The item is a source of priority 0.
 
 ## Commands
 
@@ -52,7 +49,7 @@ All need permission level 2.
 
 ## Profiles
 
-Profiles are read from `data/<namespace>/mubble/platformer_profile/<name>.json`. Mubble comes with `mubble:overworld` and `mubble:trial`, compared on the [overview]($platformer_movement/overview#profiles). `/reload` sends the new numbers to every player, without rejoining.
+Profiles are read from `data/<namespace>/mubble/platformer_profile/<name>.json`, and `/reload` updates them for every player. Mubble comes with `mubble:overworld` and `mubble:trial`.
 
 ```jsonc
 {
@@ -87,15 +84,14 @@ Profiles are read from `data/<namespace>/mubble/platformer_profile/<name>.json`.
 
 Speeds are in blocks per tick, durations in ticks unless the name ends in `_ms`, heights in blocks.
 
-- `physics`: how the player speeds up, turns, keeps momentum and falls. Jumps are given as a height and the ticks to reach it, and gravity follows from them. `safety_ceiling` is the fastest the server lets anyone move.
-- `grace`: coyote time, the input buffers, the window to chain jumps, how readily ledges are caught, and the corner correction of head bumps.
-- `interaction`: `full`, `combat_only` (fighting and using items only) or `none`.
-- `costs`, `fall_damage`: food and fall damage. `safe_distance_bonus` and `multiplier` act on the vanilla `safe_fall_distance` and `fall_damage_multiplier` attributes.
-- `camera`: hints the player's [camera]($platformer_movement/camera) follows, unless its settings say otherwise. Optional.
-- `validation`: how much the server tolerates from clients. Optional.
-- `moves`: the moves the profile supports, which no source can give otherwise. Each has its `exhaustion`, its `params` and its `cues`, and optionally `hands_busy` and the `animation` it plays, by default the one with its own id.
+- `physics`: speeds, momentum and gravity. Jumps are a height and the ticks to reach it. `safety_ceiling` is the fastest the server lets anyone move.
+- `grace`: coyote time, input buffers, the jump chain window, ledge catching and corner correction.
+- `interaction`: `full`, `combat_only` or `none`.
+- `fall_damage` acts on the vanilla `safe_fall_distance` and `fall_damage_multiplier` attributes.
+- `camera` and `validation` are optional: hints for the camera, and what the server tolerates.
+- `moves`: the only moves the profile allows, each with its `exhaustion`, `params`, `cues`, and optionally `hands_busy` and the `animation` it plays.
 
-Parameters left out take the defaults below. A parameter a move does not have, or out of range, fails the profile. Vanilla effects and attributes act on top of the profile, as described on the [overview]($platformer_movement/overview#status-effects).
+Parameters left out take the defaults below; an unknown or out-of-range one fails the profile.
 
 > [!NOTE]- Move parameters and defaults
 > | Move | Parameters |
@@ -127,11 +123,11 @@ Parameters left out take the defaults below. A parameter a move does not have, o
 > | `mubble:wall_jump` | `air_control` 1, `cancel_window_ticks` 3, `height` 2.2, `lock_ticks` 6, `push` 0.35, `ticks_to_apex` 7, `variable` 1 |
 > | `mubble:wall_slide` | `max_fall_speed` 0.15, `min_height` 1, `reach` 0.1, `stick_dot` 0.4 |
 >
-> `variable` is 1 when letting go of *Jump* early cuts the jump short. `cancel_window_ticks` is how long a move in the air lasts before another may cut it short. `min_speed` is a share of the running speed.
+> `variable` 1 lets an early release of *Jump* cut the jump short. `min_speed` is a share of the running speed.
 
 ### Cues
 
-The sounds, particles and rumble of a move are its `cues`: `start`, `tick` (every `interval` ticks), `land` and `boost`. Each takes a `sound` with its `volume` and `pitch`, a `particle` or `surface` (the particles of the block underfoot) with its `shape` (`burst`, `ring` or `trail`), `count`, `count_per_speed`, `spread` and `speed`, and a `rumble`: `{"strong": 0–1, "weak": 0–1, "ticks": n, "scale_with_speed": bool}`, felt only on a controller. Players nearby see and hear the cues of others.
+A move has up to four `cues`: `start`, `tick` (every `interval` ticks), `land` and `boost`. Each takes a `sound` with `volume` and `pitch`; a `particle`, or `surface` for the particles of the block underfoot, with `shape` (`burst`, `ring` or `trail`), `count`, `count_per_speed`, `spread` and `speed`; and a controller `rumble`: `{"strong": 0–1, "weak": 0–1, "ticks": n, "scale_with_speed": bool}`.
 
 ## Tags
 
@@ -155,11 +151,11 @@ The sounds, particles and rumble of a move are its `cues`: `start`, `tick` (ever
 |---|---|---|
 | `#mubble:aims_while_held` | Holding one aims over the shoulder, as bows, crossbows and tridents do | empty |
 
-Blocks are slippery from a friction of 0.9, as ice is. Vanilla's `#minecraft:climbable` and `#minecraft:suppresses_bounce` work as in vanilla.
+Blocks are slippery from a friction of 0.9. `#minecraft:climbable` and `#minecraft:suppresses_bounce` work as in vanilla.
 
 ## Attributes
 
-The active profile sets these attributes to its own values, through a modifier named `mubble:platformer_profile`. Other modifiers apply on top of it, so they read relative to the profile.
+The active profile sets these through a modifier, `mubble:platformer_profile`, so other modifiers apply on top of the profile.
 
 | Attribute | Default | Set by the profile from |
 |---|---|---|
