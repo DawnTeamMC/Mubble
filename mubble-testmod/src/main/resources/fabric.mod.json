@@ -10,13 +10,17 @@
   "entrypoints": {
     "main": [
       "fr.hugman.mubble.testmod.MubbleTestMod"
+    ],
+    "client": [
+      "fr.hugman.mubble.testmod.client.MubbleTestModClient"
     ]
   },
   "depends": {
     "minecraft": "*",
     "fabric-api": "*",
     "mubble": "*",
-    "super_mario": "*"
+    "super_mario": "*",
+    "mubble_platformer": "*"
   },
   "license": "LGPL v3.0"
 }

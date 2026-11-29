@@ -1,0 +1,51 @@
+package fr.hugman.mubble.testmod.client.platformer;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fr.hugman.mubble.platformer.sim.PlatformerInputFrame;
+import fr.hugman.mubble.platformer.sim.MoveResult;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Input frames recorded from a player, with what the world did with each step. Played back through
+ * the client path the inputs rebuild the trajectory, through the server path the results stand in
+ * for the client: both have to agree.
+ */
+public record PlatformerRecording(Vec3 start, List<Step> steps) {
+    public static final Codec<PlatformerInputFrame> FRAME_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.INT.fieldOf("tick").forGetter(PlatformerInputFrame::tick),
+            Codec.FLOAT.fieldOf("stick_x").forGetter(PlatformerInputFrame::stickX),
+            Codec.FLOAT.fieldOf("stick_z").forGetter(PlatformerInputFrame::stickZ),
+            Codec.FLOAT.fieldOf("view_yaw").forGetter(PlatformerInputFrame::viewYaw),
+            Codec.BOOL.fieldOf("coupled").forGetter(PlatformerInputFrame::coupled),
+            Codec.BYTE.fieldOf("held").forGetter(PlatformerInputFrame::held),
+            Codec.BYTE.fieldOf("pressed").forGetter(PlatformerInputFrame::pressed),
+            Codec.SHORT.fieldOf("jump_age_ms").forGetter(PlatformerInputFrame::jumpAgeMs),
+            Codec.SHORT.fieldOf("action_age_ms").forGetter(PlatformerInputFrame::actionAgeMs)
+    ).apply(instance, PlatformerInputFrame::new));
+
+    public static final Codec<MoveResult> RESULT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.DOUBLE.fieldOf("dx").forGetter(MoveResult::dx),
+            Codec.DOUBLE.fieldOf("dy").forGetter(MoveResult::dy),
+            Codec.DOUBLE.fieldOf("dz").forGetter(MoveResult::dz),
+            Codec.BOOL.fieldOf("on_ground").forGetter(MoveResult::onGround),
+            Codec.BOOL.fieldOf("horizontal_collision").forGetter(MoveResult::horizontalCollision),
+            Codec.BOOL.fieldOf("vertical_collision").forGetter(MoveResult::verticalCollision)
+    ).apply(instance, MoveResult::new));
+
+    public record Step(PlatformerInputFrame frame, Vec3 from, Optional<MoveResult> result, Optional<Long> fingerprint) {
+        public static final Codec<Step> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                FRAME_CODEC.fieldOf("frame").forGetter(Step::frame),
+                Vec3.CODEC.fieldOf("from").forGetter(Step::from),
+                RESULT_CODEC.optionalFieldOf("result").forGetter(Step::result),
+                Codec.LONG.optionalFieldOf("fingerprint").forGetter(Step::fingerprint)
+        ).apply(instance, Step::new));
+    }
+
+    public static final Codec<PlatformerRecording> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Vec3.CODEC.fieldOf("start").forGetter(PlatformerRecording::start),
+            Step.CODEC.listOf().fieldOf("steps").forGetter(PlatformerRecording::steps)
+    ).apply(instance, PlatformerRecording::new));
+}

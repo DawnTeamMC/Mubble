@@ -1,7 +1,9 @@
 package fr.hugman.mubble.test.unit;
 
+import fr.hugman.mubble.platformer.registries.PlatformerBuiltInRegistries;
 import fr.hugman.mubble.Mubble;
 import fr.hugman.mubble.core.registries.MubbleBuiltInRegistries;
+import fr.hugman.mubble.platformer.references.PlatformerMoveIds;
 import fr.hugman.mubble.references.MubbleConsumeEffectTypeKeys;
 import fr.hugman.mubble.references.MubbleEntityTypeKeys;
 import fr.hugman.mubble.references.PowerUpActionTypesKeys;
@@ -98,8 +100,16 @@ public class ContentRegistrationTest {
     }
 
     @Test
+    @DisplayName("every declared platformer move key is registered")
+    void platformerMoveKeysAreRegistered() {
+        assertKeysAreRegistered(PlatformerMoveIds.class, PlatformerBuiltInRegistries.PLATFORMER_MOVE, Mubble.MOD_ID);
+    }
+
+    @Test
     @DisplayName("projectile entity types are the ones their key points at")
     void projectileEntityTypesMatchTheirKey() {
+        assertRegisteredAs(SuperMarioEntityTypes.GOOMBA, SuperMarioEntityTypeIds.GOOMBA);
+        assertRegisteredAs(SuperMarioEntityTypes.MINI_GOOMBA, SuperMarioEntityTypeIds.MINI_GOOMBA);
         assertRegisteredAs(SuperMarioEntityTypes.FIREBALL, SuperMarioEntityTypeIds.FIREBALL);
         assertRegisteredAs(SuperMarioEntityTypes.ICEBALL, SuperMarioEntityTypeIds.ICEBALL);
         assertRegisteredAs(SuperMarioEntityTypes.GOLD_FIREBALL, SuperMarioEntityTypeIds.GOLD_FIREBALL);
@@ -141,6 +151,7 @@ public class ContentRegistrationTest {
         assertSame(SuperMarioItems.FIRE_FLOWER, BuiltInRegistries.ITEM.getValue(SuperMarioItemIds.FIRE_FLOWER), "the fire flower");
         assertSame(SuperMarioItems.MINI_MUSHROOM, BuiltInRegistries.ITEM.getValue(SuperMarioItemIds.MINI_MUSHROOM), "the mini mushroom");
         assertSame(SuperMarioItems.GOOMBA_SPAWN_EGG, BuiltInRegistries.ITEM.getValue(SuperMarioItemIds.GOOMBA_SPAWN_EGG), "the goomba spawn egg");
+        assertSame(SuperMarioItems.MINI_GOOMBA_SPAWN_EGG, BuiltInRegistries.ITEM.getValue(SuperMarioItemIds.MINI_GOOMBA_SPAWN_EGG), "the mini goomba spawn egg");
     }
 
     private static void assertRegisteredAs(EntityType<?> type, ResourceKey<EntityType<?>> key) {

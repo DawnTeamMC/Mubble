@@ -31,6 +31,7 @@ They come in two flavours:
 ./gradlew runDatagen   # game tests load the generated data pack, so generate it first
 ./gradlew test         # unit tests
 ./gradlew runGameTest  # game tests
+./gradlew runGameTest -PgameTestFilter='mubble-gametest:platformer_*'  # only the game tests matching a pattern
 ```
 
 `./gradlew build` runs both suites, but it still needs `runDatagen` to have been run once beforehand,
@@ -51,7 +52,14 @@ nested in the release jar nor published.
 ```sh
 ./gradlew :mubble-testmod:runClient
 ./gradlew :mubble-testmod:runServer
+./gradlew :mubble-testmod:runClient -Pcontrolify  # with Controlify, to play with a controller
 ```
+
+For platformer movement, the sandbox client has `/mubble_client platformer`: `record` records the
+steps of your player, `stop <name>` saves them to `mubble/platformer_recordings/<name>.json` in the
+game directory, `replay <name>` plays them back from where you stand and reports the first step that
+left the recording, and `cancel` stops either. The movement gym, nine lanes of gaps, walls, ledges,
+stairs, wall jump shafts, ice, slime and steps, is built and run by `PlatformerGymGameTest`.
 
 Whatever a data pack can define is defined in `src/main/resources/data`; only the items and the
 creative tab, which the registries alone can hold, are in code. It currently has a snowball power-up

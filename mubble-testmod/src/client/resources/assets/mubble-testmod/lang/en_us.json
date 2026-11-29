@@ -1,5 +1,14 @@
 {
   "item.mubble-testmod.snowball_flower": "Snowball Flower",
   "item_group.mubble-testmod.sandbox": "Mubble Sandbox",
-  "power_up.mubble-testmod.snowball": "Snowball"
+  "power_up.mubble-testmod.snowball": "Snowball",
+  "commands.mubble_client.platformer.cancelled": "Stopped recording or replaying",
+  "commands.mubble_client.platformer.file_error": "Could not use the recording %s: %s",
+  "commands.mubble_client.platformer.not_driving": "Platformer movement is not on",
+  "commands.mubble_client.platformer.record.none": "Nothing is being recorded or replayed",
+  "commands.mubble_client.platformer.record.saved": "Saved %s steps to %s",
+  "commands.mubble_client.platformer.record.started": "Recording platformer inputs…",
+  "commands.mubble_client.platformer.replay.diverged": "Replay of %s: left the recording at step %s",
+  "commands.mubble_client.platformer.replay.identical": "Replay of %s: identical to the recording",
+  "commands.mubble_client.platformer.replay.started": "Replaying %s, %s steps"
 }

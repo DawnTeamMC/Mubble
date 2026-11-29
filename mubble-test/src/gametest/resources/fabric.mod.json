@@ -8,6 +8,9 @@
   ],
   "environment": "*",
   "entrypoints": {
+    "main": [
+      "fr.hugman.mubble.test.gametest.support.TestBlocks"
+    ],
     "fabric-gametest": [
       "fr.hugman.mubble.test.gametest.super_mario.BallGameTest",
       "fr.hugman.mubble.test.gametest.super_mario.SuperballGameTest",
@@ -23,6 +26,7 @@
       "fr.hugman.mubble.test.gametest.power_up.RunOnWaterGameTest",
       "fr.hugman.mubble.test.gametest.super_mario.StompGameTest",
       "fr.hugman.mubble.test.gametest.super_mario.GoombaGameTest",
+      "fr.hugman.mubble.test.gametest.super_mario.MiniGoombaGameTest",
       "fr.hugman.mubble.test.gametest.super_mario.KoopaShellGameTest",
       "fr.hugman.mubble.test.gametest.super_mario.CloudPlatformGameTest",
       "fr.hugman.mubble.test.gametest.super_mario.SpawnCloudPlatformActionGameTest",
@@ -36,12 +40,23 @@
       "fr.hugman.mubble.test.gametest.super_mario.SnakeBlockGameTest",
       "fr.hugman.mubble.test.gametest.super_mario.SnakePathGameTest",
       "fr.hugman.mubble.test.gametest.super_mario.SnakeMovementGameTest",
-      "fr.hugman.mubble.test.gametest.datapack.GeneratedDataGameTest"
+      "fr.hugman.mubble.test.gametest.datapack.GeneratedDataGameTest",
+      "fr.hugman.mubble.test.gametest.platformer.PlatformerMovementGameTest",
+      "fr.hugman.mubble.test.gametest.platformer.PlatformerLockstepGameTest",
+      "fr.hugman.mubble.test.gametest.platformer.PlatformerLifecycleGameTest",
+      "fr.hugman.mubble.test.gametest.platformer.PlatformerAimGameTest",
+      "fr.hugman.mubble.test.gametest.platformer.PlatformerGymGameTest",
+      "fr.hugman.mubble.test.gametest.platformer.PlatformerSolidEntityGameTest",
+      "fr.hugman.mubble.test.gametest.platformer.PlatformerEffectsGameTest"
     ]
   },
+  "mixins": [
+    "mubble-gametest.mixins.json"
+  ],
   "depends": {
     "fabric-gametest-api-v1": "*",
     "mubble": "*",
+    "mubble_platformer": "*",
     "super_mario": "*"
   }
 }

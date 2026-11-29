@@ -1,0 +1,169 @@
+---
+title: Data packs
+---
+
+Who gets platformer movement, and how it plays, is data. Everything is in the `mubble` namespace.
+
+## Giving platformer movement
+
+- **Sources** give a profile and moves, with a priority and an optional duration. They come from [commands](#commands), [items](#item-component) or other mods.
+- **Unlocks** are the moves a player owns, from `/platformer unlock`, the `mubble:platformer_move` reward or other mods.
+
+Both stay through death. The profile is the one of the source with the highest priority, and each move takes the strongest mode the sources give it:
+
+| Mode | The move is |
+|---|---|
+| `deny` | never available, whatever else allows it; items cannot deny |
+| `force` | available, owned or not |
+| `enable` | available if the player owns it |
+| *(none)* | not available |
+
+Platformer movement is on once there is a profile and at least one move. Owning a move gives its parts too: the ground pound its landing, the ledge grab its climb, the dive its rollout and the swim dash.
+
+### Item component
+
+An item with this component gives platformer movement while in one of its `slots`, a vanilla slot group:
+
+```json
+"mubble:platformer_movement": {
+  "profile": "mubble:overworld",
+  "slots": "feet",
+  "moves": { "#mubble:all": "enable" }
+}
+```
+
+`moves` takes moves or [move tags](#tags), set to `enable` or `force`. The item is a source of priority 0.
+
+## Commands
+
+All need permission level 2.
+
+| Command | |
+|---|---|
+| `/platformer source add <players> <id> <definition>` | Adds or replaces a source, such as `{profile: "mubble:trial", moves: {"#mubble:all": "force"}, priority: 10, duration: 1200}`; `duration`, in ticks, is optional |
+| `/platformer source remove <players> <id>` | Removes a source |
+| `/platformer source list [<player>]` | Lists the sources of a player |
+| `/platformer unlock <players> <move or #tag>` | Gives moves to own; `lock` takes them back |
+| `/platformer profile <players> <profile> [deny\|force\|enable]` | Gives a profile, through a source of priority 1000, and the mode to every move if one is given |
+| `/platformer profile <players> clear` | Removes that source |
+
+## Profiles
+
+Profiles are read from `data/<namespace>/mubble/platformer_profile/<name>.json`, and `/reload` updates them for every player. Mubble comes with `mubble:overworld` and `mubble:trial`.
+
+```jsonc
+{
+  "physics": {
+    "ground": { "walk_speed": 0.216, "run_speed": 0.34, "accel_ticks": 8, "decel_ticks": 4, "turn_speed": 25,
+                "over_cap_drag": 0.9, "analog_run_threshold": 0.6, "stick_deadzone": 0.1, "min_grip": 0.05 },
+    "air": { "drag": 0.99, "control": 1.0, "accel_ticks": 12, "turn_speed": 12, "brake": 0.03 },
+    "gravity": { "base_gravity": 0.09, "fall_multiplier": 1.6, "apex_hang_multiplier": 0.5, "apex_hang_threshold": 0.08,
+                 "release_cut": 0.5, "terminal_velocity": 3.92, "jump_height_multiplier": 0.9 },
+    "slope": { "window_ticks": 4, "snap_down": 1.0 },
+    "bounce": { "height": 4, "ticks_to_apex": 10, "ground_pound_height": 7, "min_fall_speed": 0.2 },
+    "safety_ceiling": 2.0
+  },
+  "grace": { "coyote_ticks": 3, "jump_buffer_ms": 150, "action_buffer_ms": 150, "chain_window_ticks": 4,
+             "ledge_magnetism": 0.3, "ledge_facing_dot": 0.5, "ledge_regrab_ticks": 8, "corner_correction": 0.35,
+             "wall_jump_leniency_ticks": 4, "landing_lag_ticks": 1 },
+  "interaction": "full",
+  "costs": { "exhaustion": true, "hunger_gates_speed_moves": true },
+  "fall_damage": { "multiplier": 1.0, "safe_distance_bonus": 3.0 },
+  "camera": { "distance_scale": 1.0, "fov_kick_scale": 1.0 },
+  "validation": { "position_tolerance": 0.1, "displacement_tolerance": 0.05, "impulse_window_ticks": 40,
+                  "free_impulse": 0.15, "impulse_margin": 0.3, "free_impulse_budget": 0.45, "free_impulse_recovery": 0.02 },
+  "moves": {
+    "mubble:jump": {
+      "exhaustion": 0.05,
+      "cues": { "start": { "sound": "mubble:platformer.jump", "volume": 0.35, "pitch": 1.6, "surface": true, "count": 5 } },
+      "params": { "height": 2.2, "ticks_to_apex": 7, "variable": 1, "air_control": 1, "cancel_window_ticks": 3 }
+    }
+  }
+}
+```
+
+Speeds are in blocks per tick, durations in ticks unless the name ends in `_ms`, heights in blocks.
+
+- `physics`: speeds, momentum and gravity. Jumps are a height and the ticks to reach it. `safety_ceiling` is the fastest the server lets anyone move.
+- `grace`: coyote time, input buffers, the jump chain window, ledge catching and corner correction.
+- `interaction`: `full`, `combat_only` or `none`.
+- `fall_damage` acts on the vanilla `safe_fall_distance` and `fall_damage_multiplier` attributes.
+- `camera` and `validation` are optional: hints for the camera, and what the server tolerates.
+- `moves`: the only moves the profile allows, each with its `exhaustion`, `params`, `cues`, and optionally `hands_busy` and the `animation` it plays.
+
+Parameters left out take the defaults below; an unknown or out-of-range one fails the profile.
+
+> [!NOTE]- Move parameters and defaults
+> | Move | Parameters |
+> |---|---|
+> | `mubble:backflip` | `air_control` 0.5, `back_speed` 0.08, `cancel_window_ticks` 3, `height` 5.2, `max_speed` 0.3, `ticks_to_apex` 12, `variable` 0 |
+> | `mubble:climb` | `climb_speed` 0.2, `side_accel` 0.05, `speed_cap` 0.15, `turn_speed` 20 |
+> | `mubble:crouch` | `slide_ticks` 12 |
+> | `mubble:dive` | `air_control` 0.3, `lift` 0.25, `speed` 0.5 |
+> | `mubble:double_jump` | `air_control` 1, `cancel_window_ticks` 3, `height` 3.2, `min_speed` 0.2, `ticks_to_apex` 8, `variable` 1 |
+> | `mubble:ground_pound` | `drop_speed` 1.2, `hang_ticks` 6, `min_height` 1, `water_drop` 0.35 |
+> | `mubble:ground_pound_jump` | `air_control` 1, `cancel_window_ticks` 3, `height` 5, `ticks_to_apex` 11, `variable` 0 |
+> | `mubble:ground_pound_land` | `jump_window_ticks` 5, `roll_speed` 0.8, `roll_window_ticks` 6, `ticks` 8 |
+> | `mubble:jump` | `air_control` 1, `cancel_window_ticks` 3, `height` 2.2, `ticks_to_apex` 7, `variable` 1 |
+> | `mubble:ledge_climb` | `forward` 0.7, `ticks` 8 |
+> | `mubble:ledge_grab` | `grab_band` 0.6, `hang_depth` 0.3, `min_height` 1, `shimmy_speed` 0.1 |
+> | `mubble:long_jump` | `air_control` 0.6, `cancel_window_ticks` 3, `height` 1.6, `min_speed` 0.5, `speed` 0.55, `ticks_to_apex` 7, `variable` 0 |
+> | `mubble:roll` | `boost` 0.1, `boost_cooldown_ticks` 4, `climb_height` 1, `decel` 0.004, `max_boosts` 3, `min_speed` 0.15, `slope_gain` 0.12, `speed` 0.6, `turn_speed` 8 |
+> | `mubble:roll_jump` | `air_control` 0.6, `cancel_window_ticks` 3, `height` 1.4, `ticks_to_apex` 6, `variable` 1 |
+> | `mubble:rollout` | `decel` 0.03, `ticks` 10 |
+> | `mubble:run` | `exhaustion_per_block` 0.08 (0 in Trial), `slope_gain` 0.02 |
+> | `mubble:side_somersault` | `air_control` 0.6, `cancel_window_ticks` 3, `height` 4.6, `side_speed` 0.15, `ticks_to_apex` 11, `variable` 0 |
+> | `mubble:skid` | `brake` 0.3, `exit_speed` 0.1, `min_speed` 0.6, `reverse_dot` -0.5, `ticks` 6 |
+> | `mubble:slide` | `exit_speed` 0.15, `flat_decel` 0.02, `gain` 0.08, `min_slope` 0.25, `min_speed` 0.6, `slope_gain` 0.12, `turn_speed` 6 |
+> | `mubble:spin` | `air_control` 1, `cancel_window_ticks` 3, `fall_speed` 0.08, `jump_height` 3, `jump_ticks` 9, `lift_height` 0.6, `lift_ticks` 4, `ticks` 14 |
+> | `mubble:swim` | `accel` 0.02, `drag` 0.8, `rise` 0.04, `sink` 0.04, `sprint_drag` 0.9, `stroke` 0.2, `surface_depth` 1.4, `turn_speed` 15 |
+> | `mubble:swim_dash` | `drag` 0.92, `speed` 0.45, `ticks` 12, `turn_speed` 4 |
+> | `mubble:triple_jump` | `air_control` 1, `cancel_window_ticks` 3, `height` 4.6, `min_speed` 0.7, `ticks_to_apex` 10, `variable` 0 |
+> | `mubble:vault` | `max_height` 1, `min_speed` 0.5, `reach` 0.1, `stick_dot` 0.5, `ticks` 4 |
+> | `mubble:wall_jump` | `air_control` 1, `cancel_window_ticks` 3, `height` 2.2, `lock_ticks` 6, `push` 0.35, `ticks_to_apex` 7, `variable` 1 |
+> | `mubble:wall_slide` | `max_fall_speed` 0.15, `min_height` 1, `reach` 0.1, `stick_dot` 0.4 |
+>
+> `variable` 1 lets an early release of *Jump* cut the jump short. `min_speed` is a share of the running speed.
+
+### Cues
+
+A move has up to four `cues`: `start`, `tick` (every `interval` ticks), `land` and `boost`. Each takes a `sound` with `volume` and `pitch`; a `particle`, or `surface` for the particles of the block underfoot, with `shape` (`burst`, `ring` or `trail`), `count`, `count_per_speed`, `spread` and `speed`; and a controller `rumble`: `{"strong": 0–1, "weak": 0–1, "ticks": n, "scale_with_speed": bool}`.
+
+## Tags
+
+| Move tag | Moves |
+|---|---|
+| `#mubble:all` | every move |
+| `#mubble:aerial` | jump, double and triple jump, ground pound, ground pound jump, wall jump, roll jump, long jump, backflip, side somersault, dive, spin |
+| `#mubble:wall` | wall slide, wall jump |
+| `#mubble:ledge` | ledge grab, vault |
+| `#mubble:speed` | run, roll, roll jump, long jump, dive, slide |
+| `#mubble:ground` | run, skid, crouch, roll, slide, vault |
+
+| Block tag | Effect | Default |
+|---|---|---|
+| `#mubble:no_wall_jump` | No wall slide or wall jump against these, on top of the slippery blocks | empty |
+| `#mubble:no_ledge_grab` | Their edges cannot be grabbed | `#minecraft:leaves` |
+| `#mubble:keeps_momentum` | The ground speed is barely lost on these, on top of the slippery blocks | empty |
+| `#mubble:not_slippery` | Never slippery, whatever their friction | empty |
+
+| Item tag | Effect | Default |
+|---|---|---|
+| `#mubble:aims_while_held` | Holding one aims over the shoulder, as bows, crossbows and tridents do | empty |
+
+Blocks are slippery from a friction of 0.9. `#minecraft:climbable` and `#minecraft:suppresses_bounce` work as in vanilla.
+
+## Attributes
+
+The active profile sets these through a modifier, `mubble:platformer_profile`, so other modifiers apply on top of the profile.
+
+| Attribute | Default | Set by the profile from |
+|---|---|---|
+| `mubble:platformer_run_speed` | 0.4 | `physics.ground.run_speed` |
+| `mubble:platformer_jump_height` | 1.0 | `physics.gravity.jump_height_multiplier`, which scales every jump |
+| `mubble:platformer_roll_boost` | 0.1 | the `boost` of `mubble:roll` |
+| `mubble:platformer_air_drag` | 0.99 | `physics.air.drag` |
+| `mubble:platformer_air_control` | 1.0 | `physics.air.control` |
+| `mubble:platformer_coyote_ticks` | 3 | `grace.coyote_ticks` |
+| `mubble:platformer_wall_slide_speed` | 0.15 | the `max_fall_speed` of `mubble:wall_slide` |
+| `mubble:platformer_ground_pound_speed` | 1.2 | the `drop_speed` of `mubble:ground_pound` |

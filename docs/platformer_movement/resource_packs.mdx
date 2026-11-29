@@ -1,0 +1,50 @@
+---
+title: Resource packs
+---
+
+## Animations
+
+A move plays `assets/<namespace>/animations/platformer/<move>.json`, unless its [profile]($platformer_movement/data_packs#profiles) names another animation. F3+T reloads them.
+
+```json
+{
+  "length": 0.6,
+  "loop": false,
+  "linger": false,
+  "blend_in": 0.06,
+  "axes": "java",
+  "face": "forward",
+  "bones": {
+    "right_arm": { "rotation": { "0.0": [-60, 0, 10], "0.35": { "post": [0, 0, 30], "easing": "out_back" } } },
+    "left_leg":  { "rotation": [{ "time": 0.0, "value": [0, 0, 0] }, { "time": 0.3, "value": [-70, 0, 0] }] }
+  },
+  "body": {
+    "pivot": [0, 0.9, 0],
+    "rotation": { "0.0": [0, 0, 0], "0.3": { "post": [-360, 0, 0], "easing": "in_out_quad" } },
+    "scale": { "0.0": [1, 1, 1], "0.38": { "post": [0.82, 1.28, 0.82], "easing": "out_cubic" } }
+  }
+}
+```
+
+- `length` and `blend_in` (the ease into the animation, 0.12 by default) are in seconds. `loop` repeats it, `linger` lets it finish after the move.
+- `bones`: `head`, `hat`, `body`, `right_arm`, `left_arm`, `right_leg`, `left_leg`, with `rotation` (degrees), `position` (pixels) and `scale`.
+- `body` turns the whole player around `pivot` and scales it from the feet. 360 on X is a backflip.
+- A channel is a list of `{time, value}`, an object keyed by time, or one value. A value is three numbers or `{post, pre?, lerp_mode?, easing?}`, with vanilla's easings (`in_out_sine`, `out_back`…) or `{"cubic_bezier": [x1, y1, x2, y2]}`.
+- `axes: "bedrock"` reads Blockbench's Bedrock numbers. `face: "side_to_camera"` turns the animation side on to whoever watches, as the side somersault does.
+
+A file with an unknown bone or easing, or a keyframe past its length, is refused with an error in the log.
+
+## Sounds
+
+Each move has a sound event, played by its [cues]($platformer_movement/data_packs#cues): `mubble:platformer.` followed by `jump`, `double_jump`, `triple_jump`, `long_jump`, `backflip`, `side_somersault`, `wall_jump`, `skid`, `bounce`, `ground_pound`, `ground_pound_land`, `ground_pound_jump`, `ledge_grab`, `roll`, `roll_boost`, `roll_jump`, `dive`, `rollout`, `spin`, `vault`, `swim_stroke` or `swim_dash`.
+
+They have no sound files yet. A resource pack gives them some in `assets/mubble/sounds.json`, with `"replace": true` to drop the silent one:
+
+```json
+{
+  "platformer.jump": {
+    "replace": true,
+    "sounds": ["my_pack:platformer/jump"]
+  }
+}
+```

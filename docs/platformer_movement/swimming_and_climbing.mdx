@@ -1,0 +1,31 @@
+---
+title: Swimming and climbing
+---
+
+Platformer movement swims and climbs at the vanilla speeds, with moves of its own on top.
+
+## Swimming
+
+Water too deep to wade in makes the player swim toward the stick, faster with *Sprint* held. Holding *Jump* rises, holding *Crouch* sinks, and Depth Strider and Dolphin's Grace work as in vanilla.
+
+| Input | In water |
+|---|---|
+| *Jump* | A stroke upward, or a jump out of the water with the head above it |
+| *Crouch* | A ground pound, slowed down by the water |
+| *Crouch* and *Action*, or *Action* during a ground pound | A **swim dash**, forward with the body flat |
+| Falling past an edge while facing it | A [ledge grab]($platformer_movement/moves#ledge-grab), to climb out |
+
+A [dive]($platformer_movement/moves#dive) into water carries on as a swim dash.
+
+## Climbing
+
+Anything climbable in vanilla catches the player, even in the middle of a jump: ladders, vines, scaffolding, and powder snow in leather boots.
+
+| Input | On a ladder |
+|---|---|
+| Stick toward the wall, or *Jump* held | Climbs up |
+| Nothing | Slides down |
+| *Crouch* held | Holds on |
+| Stick sideways or away | Moves along it, or off it |
+
+At the top, the player steps onto it or [grabs its edge]($platformer_movement/moves#ledge-grab).

@@ -1,0 +1,52 @@
+---
+title: Platformer movement
+---
+
+**Platformer movement** gives the player the moves of a 3D platformer (chained jumps, backflips, long jumps, ground pounds, dives, rolls, wall jumps, ledge grabs and spins) and an [orbit camera]($platformer_movement/camera). The player keeps the vanilla hitbox, collisions and rules, and a player without it plays vanilla.
+
+## Pages
+
+- [Moves]($platformer_movement/moves): every move and how to perform it.
+- [Swimming and climbing]($platformer_movement/swimming_and_climbing)
+- [Items and blocks]($platformer_movement/items_and_blocks): fighting, using items, and the blocks that react to moves.
+- [Controls]($platformer_movement/controls): keyboard and controller.
+- [Camera]($platformer_movement/camera): the orbit camera and its settings.
+- [Data packs]($platformer_movement/data_packs): giving platformer movement to players, commands, profiles and tags.
+- [Resource packs]($platformer_movement/resource_packs): animations and sounds.
+
+## When it applies
+
+A command, an item or another mod gives platformer movement to a player, see [Data packs]($platformer_movement/data_packs). Vanilla movement takes over while the player is dead, sleeping, riding, gliding, flying, in Spectator mode, in lava or changing dimension, and platformer movement comes back afterwards.
+
+## Profiles
+
+A profile sets how platformer movement plays. Mubble comes with two:
+
+| | Overworld | Trial |
+|---|---|---|
+| Made for | Survival | Minigames and parkour maps |
+| Running speed | 6.8 blocks/s | 8 blocks/s |
+| Jump heights | 90% | 100% |
+| Food | Moves cost food | Free |
+| Fall damage | Starts 3 blocks later than in vanilla | None |
+| Interactions | Everything | Fighting and using items only |
+
+Vanilla walking is 4.3 blocks/s, and sprinting 5.6 blocks/s.
+
+## Food, fall damage and effects
+
+- With the Overworld profile, moves cost food as vanilla actions do. The speed moves (running, rolls, roll jumps, long jumps, dives and slides) need more than 3 drumsticks, as sprinting does.
+- Ground pounds, dives, landing into a roll, bounces, swimming and climbing never take fall damage.
+- Effects and attributes work as in vanilla: Jump Boost, Slow Falling, Levitation, Speed, Slowness, Depth Strider, Dolphin's Grace, and the attributes that equipment and other mods change. Blindness rules out the speed moves, as it rules out sprinting.
+
+## Animations
+
+Moves animate the player for everyone to see, show particles, and make a controller [rumble]($platformer_movement/controls#rumble) lightly.
+
+## Multiplayer
+
+Platformer movement works the same on servers: the server checks every move, and sends back a player whose movement does not match their input. A few limits:
+
+- On a connection more than 3 seconds behind, corrections show as a snap.
+- Mods that move players in their own way, such as grappling hooks, can get their moves sent back.
+- Mods that animate the player model, such as emote mods, may hide the animations of the moves.
