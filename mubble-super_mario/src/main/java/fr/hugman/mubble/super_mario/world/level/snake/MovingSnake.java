@@ -270,7 +270,7 @@ public class MovingSnake {
         BlockState blockState = SuperMarioBlocks.SNAKE_MOVING_BLOCK.defaultBlockState();
         level.setBlock(pos, blockState, Block.UPDATE_ALL);
         level.setBlockEntity(new SnakeMovingBlockEntity(pos, blockState, moved, finalState, direction, movement,
-                this.speed, this.id));
+                this.speed, this.id, level.getGameTime()));
     }
 
     private static void placeFinalState(ServerLevel level, BlockPos pos) {

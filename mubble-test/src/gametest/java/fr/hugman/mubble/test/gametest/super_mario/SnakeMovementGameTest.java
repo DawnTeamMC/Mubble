@@ -4,6 +4,7 @@ import fr.hugman.mubble.super_mario.world.level.block.SnakeBlock;
 import fr.hugman.mubble.super_mario.world.level.block.SnakeBlockState;
 import fr.hugman.mubble.super_mario.world.level.block.SnakePathBlock;
 import fr.hugman.mubble.super_mario.world.level.block.SnakeSpeed;
+import fr.hugman.mubble.super_mario.world.level.block.entity.SnakeMovingBlockEntity;
 import fr.hugman.mubble.super_mario.world.level.block.SuperMarioBlocks;
 import fr.hugman.mubble.super_mario.world.level.snake.MovingSnake;
 import fr.hugman.mubble.super_mario.world.level.snake.SnakeChain;
@@ -294,6 +295,40 @@ public class SnakeMovementGameTest {
                             "every route block left standing should belong to the snake's own route");
                 })
                 .thenSucceed();
+    }
+
+    /**
+     * A moving end sits where the level clock says it should, and advances in lockstep with it.
+     * <p>
+     * That it reads the clock at all is the point. Counting ticks up on each side instead leaves the
+     * client trailing the server for the whole journey, because the client only starts counting when
+     * the packet creating the block arrives — and a player standing on a block the server thinks is
+     * elsewhere cannot jump off it, because the server will not accept the movement of a player it
+     * believes is inside a wall. The two sides agreeing cannot be shown from here, where there is
+     * only one; what can is that the position follows the clock and nothing else.
+     */
+    @GameTest(maxTicks = 60)
+    public void amovingEndKeepsStepWithTheLevelClock(GameTestHelper helper) {
+        Arena.buildFloor(helper);
+        var head = Snakes.build(helper, SuperMarioBlocks.SLOW_SNAKE_BLOCK, TAIL, Direction.SOUTH, 1);
+        Snakes.drawPath(helper, head, Direction.SOUTH, 4);
+        start(helper, TAIL);
+        float[] seen = new float[2];
+
+        helper.startSequence()
+                .thenIdle(2)
+                .thenExecute(() -> seen[0] = progressOfHeadAt(helper, TAIL.relative(Direction.SOUTH)))
+                .thenExecuteAfter(1, () -> {
+                    seen[1] = progressOfHeadAt(helper, TAIL.relative(Direction.SOUTH));
+                    float advanced = seen[1] - seen[0];
+                    helper.assertTrue(Math.abs(advanced - SnakeSpeed.SLOW.stepPerTick()) < 1.0E-4F,
+                            "a moving end should advance by one tick's worth between two ticks, not " + advanced);
+                })
+                .thenSucceed();
+    }
+
+    private static float progressOfHeadAt(GameTestHelper helper, BlockPos pos) {
+        return helper.getBlockEntity(pos, SnakeMovingBlockEntity.class).getProgress(0.0F);
     }
 
     /** A plain snake eats its path; nothing is left where it has been. */

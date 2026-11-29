@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -67,6 +68,8 @@ public class SnakeMovingBlockEntity extends BlockEntity {
     private static final double PUSH_OFFSET = 0.01D;
     /** Damage dealt each tick to an entity that has nowhere left to be pushed. */
     private static final float CRUSH_DAMAGE = 2.0F;
+    /** How long the server stops second-guessing a pushed entity's own idea of where it is. */
+    private static final int PUSH_GRACE_TICKS = 10;
     /** Ticks a finished block waits for the manager before putting itself away. */
     private static final int ORPHAN_TICKS = 20;
     /** The same, for a trembling one: it is meant to stand there for a couple of seconds. */
@@ -85,7 +88,7 @@ public class SnakeMovingBlockEntity extends BlockEntity {
     private static final String DIRECTION_KEY = "direction";
     private static final String MOVEMENT_KEY = "movement";
     private static final String SPEED_KEY = "speed";
-    private static final String PROGRESS_KEY = "progress";
+    private static final String STEP_START_KEY = "step_start";
     private static final String SNAKE_ID_KEY = "snake_id";
 
     private BlockState movedState = Blocks.AIR.defaultBlockState();
@@ -93,17 +96,15 @@ public class SnakeMovingBlockEntity extends BlockEntity {
     private Direction direction = Direction.NORTH;
     private SnakeMovement movement = SnakeMovement.HEAD;
     private SnakeSpeed speed = SnakeSpeed.NORMAL;
-    private float progress;
-    private float progressO;
+    private long stepStart;
     private int snakeId;
-    private int orphanTicks;
 
     public SnakeMovingBlockEntity(BlockPos pos, BlockState state) {
         super(SuperMarioBlockEntityTypes.SNAKE_MOVING_BLOCK, pos, state);
     }
 
     public SnakeMovingBlockEntity(BlockPos pos, BlockState state, BlockState movedState, BlockState finalState,
-                                  Direction direction, SnakeMovement movement, SnakeSpeed speed, int snakeId) {
+                                  Direction direction, SnakeMovement movement, SnakeSpeed speed, int snakeId, long stepStart) {
         this(pos, state);
         this.movedState = movedState;
         this.finalState = finalState;
@@ -111,6 +112,7 @@ public class SnakeMovingBlockEntity extends BlockEntity {
         this.movement = movement;
         this.speed = speed;
         this.snakeId = snakeId;
+        this.stepStart = stepStart;
     }
 
     /*=====================*/
@@ -141,13 +143,46 @@ public class SnakeMovingBlockEntity extends BlockEntity {
         return this.snakeId;
     }
 
+    /**
+     * How far through its step the block has come, from nothing to all of it.
+     * <p>
+     * Read off the level clock rather than counted up tick by tick, so that the client and the
+     * server agree on where the block is. A counter cannot manage that: the client only starts
+     * ticking its copy of a moving end when the packet creating it arrives, so it would trail the
+     * server by a tick or more for the whole of the snake's journey. Standing on a block the server
+     * believes is somewhere else is what stops a player jumping off it, because the server will not
+     * accept the movement of a player it thinks is buried in a wall.
+     */
     public float getProgress(float partialTick) {
-        return Mth.lerp(Math.min(partialTick, 1.0F), this.progressO, this.progress);
+        return this.progressAt(this.gameTime() - 1 + Math.min(partialTick, 1.0F));
+    }
+
+    /**
+     * Where the block stands at the start of this tick, which is what everything but the renderer
+     * wants.
+     * <p>
+     * A block is drawn and collided against where it was when the tick began, and the push then
+     * carries it, and whatever is riding on it, the rest of the way. Collide against where it is
+     * going instead and nothing ever rests on it: the surface is always already above the feet of
+     * whatever is standing there, so it never lands, never counts as grounded, and is left behind
+     * in free fall.
+     */
+    private float currentProgress() {
+        return this.progressAt(this.gameTime() - 1);
+    }
+
+    /** How far through its step the block was, or will be, at {@code time}. */
+    private float progressAt(double time) {
+        return (float) Mth.clamp((time - this.stepStart) / this.speed.ticksPerBlock(), 0.0D, 1.0D);
+    }
+
+    private long gameTime() {
+        return this.level == null ? this.stepStart + 1 : this.level.getGameTime();
     }
 
     /** Whether this block has reached the cell it was heading for and is only waiting to be tidied up. */
     public boolean isDone() {
-        return this.progress >= 1.0F;
+        return this.currentProgress() >= 1.0F;
     }
 
     /**
@@ -161,16 +196,11 @@ public class SnakeMovingBlockEntity extends BlockEntity {
     }
 
     /**
-     * The same, for collision and pushing, which run on the position the block has reached this tick
-     * rather than the one being drawn.
-     * <p>
-     * Those are not the same number: the renderer interpolates from last tick's progress towards
-     * this one, so it trails by up to a tick. Colliding against the drawn position leaves whatever
-     * stands on the block a step inside it by the time the step ends, and vanilla answers an entity
-     * inside a solid block by shoving it out sideways and overwriting its horizontal speed.
+     * The same, for collision and pushing, which run on the position the block has reached this
+     * tick rather than the one part way to the next being drawn.
      */
     private float collisionOffset() {
-        return this.offsetOf(this.progress);
+        return this.offsetOf(this.currentProgress());
     }
 
     private float offsetOf(float progress) {
@@ -192,7 +222,7 @@ public class SnakeMovingBlockEntity extends BlockEntity {
         output.store(DIRECTION_KEY, Direction.LEGACY_ID_CODEC, this.direction);
         output.store(MOVEMENT_KEY, SnakeMovement.CODEC, this.movement);
         output.store(SPEED_KEY, SnakeSpeed.CODEC, this.speed);
-        output.putFloat(PROGRESS_KEY, this.progressO);
+        output.putLong(STEP_START_KEY, this.stepStart);
         output.putInt(SNAKE_ID_KEY, this.snakeId);
     }
 
@@ -204,8 +234,7 @@ public class SnakeMovingBlockEntity extends BlockEntity {
         this.direction = input.read(DIRECTION_KEY, Direction.LEGACY_ID_CODEC).orElse(Direction.NORTH);
         this.movement = input.read(MOVEMENT_KEY, SnakeMovement.CODEC).orElse(SnakeMovement.HEAD);
         this.speed = input.read(SPEED_KEY, SnakeSpeed.CODEC).orElse(SnakeSpeed.NORMAL);
-        this.progress = input.getFloatOr(PROGRESS_KEY, 0.0F);
-        this.progressO = this.progress;
+        this.stepStart = input.getLongOr(STEP_START_KEY, 0L);
         this.snakeId = input.getIntOr(SNAKE_ID_KEY, 0);
     }
 
@@ -225,24 +254,23 @@ public class SnakeMovingBlockEntity extends BlockEntity {
     /*===========*/
 
     public static void tick(Level level, BlockPos pos, BlockState state, SnakeMovingBlockEntity entity) {
-        entity.progressO = entity.progress;
-        if (!entity.movement.travels() || entity.isDone()) {
+        long now = level.getGameTime();
+        float from = entity.currentProgress();
+        float to = entity.progressAt(now);
+        if (!entity.movement.travels() || from >= 1.0F) {
             // The manager swaps a block for the real thing on the tick it is done with it. If it
             // never does — the record was lost, say — the block tidies itself away rather than
             // staying in the world as an invisible wall.
-            if (!level.isClientSide() && ++entity.orphanTicks > entity.orphanLimit()) {
+            if (!level.isClientSide() && now - entity.stepStart > entity.orphanLimit()) {
                 entity.place(level, pos);
             }
             return;
         }
-
-        float newProgress = Math.min(1.0F, entity.progress + 1.0F / entity.speed.ticksPerBlock());
-        moveCollidedEntities(level, pos, newProgress, entity);
-        entity.progress = newProgress;
+        moveCollidedEntities(level, pos, from, to, entity);
     }
 
-    private int orphanLimit() {
-        return this.movement.travels() ? ORPHAN_TICKS : SHAKE_ORPHAN_TICKS;
+    private long orphanLimit() {
+        return this.speed.ticksPerBlock() + (this.movement.travels() ? ORPHAN_TICKS : SHAKE_ORPHAN_TICKS);
     }
 
     /** Replaces this block with whatever the snake leaves behind here. */
@@ -264,7 +292,7 @@ public class SnakeMovingBlockEntity extends BlockEntity {
     /*===========*/
 
     public VoxelShape getCollisionShape(BlockGetter level, BlockPos pos) {
-        if (this.movement.travels() && this.progress < 1.0F && NOCLIP.get() == this.direction) {
+        if (this.movement.travels() && !this.isDone() && NOCLIP.get() == this.direction) {
             return Shapes.empty();
         }
         float offset = this.collisionOffset();
@@ -280,15 +308,15 @@ public class SnakeMovingBlockEntity extends BlockEntity {
      * Shoves whatever stands in the way of the block between where it is and where it will be after
      * this tick.
      */
-    private static void moveCollidedEntities(Level level, BlockPos pos, float newProgress, SnakeMovingBlockEntity self) {
+    private static void moveCollidedEntities(Level level, BlockPos pos, float from, float to, SnakeMovingBlockEntity self) {
         Direction movement = self.direction;
-        double step = newProgress - self.progress;
+        double step = to - from;
         VoxelShape shape = self.movedState.getCollisionShape(level, pos);
         if (shape.isEmpty()) {
             return;
         }
 
-        AABB bounds = self.offsetToProgress(pos, shape.bounds());
+        AABB bounds = self.offsetTo(pos, shape.bounds(), from);
         List<Entity> entities = level.getEntities(null, sweptArea(bounds, movement, step).minmax(bounds));
         if (entities.isEmpty()) {
             return;
@@ -301,7 +329,7 @@ public class SnakeMovingBlockEntity extends BlockEntity {
             }
             double push = 0.0D;
             for (AABB box : boxes) {
-                AABB swept = sweptArea(self.offsetToProgress(pos, box), movement, step);
+                AABB swept = sweptArea(self.offsetTo(pos, box, from), movement, step);
                 if (swept.intersects(entity.getBoundingBox())) {
                     push = Math.max(push, clearance(swept, movement, entity.getBoundingBox()));
                     if (push >= step) {
@@ -313,7 +341,7 @@ public class SnakeMovingBlockEntity extends BlockEntity {
                 continue;
             }
             pushEntity(movement, entity, Math.min(push, step) + PUSH_OFFSET);
-            crushIfStillInside(level, pos, newProgress, self, entity);
+            crushIfStillInside(level, pos, to, self, entity);
         }
     }
 
@@ -330,7 +358,14 @@ public class SnakeMovingBlockEntity extends BlockEntity {
         // move that does not end in a collision below, and a player counted as airborne cannot jump:
         // a snake lifting someone would otherwise take their jump away for as long as it carried them.
         if (wasOnGround) {
-            entity.setOnGround(true);
+            entity.setOnGroundWithMovement(true, entity.getDeltaMovement());
+        }
+        // The same grace a wind charge or a knockback hit gives: it tells the server that this
+        // entity was moved by something other than its own input, so it stops holding the player to
+        // the position it worked out for them. Without it the server disagrees with the client about
+        // where a shoved player is and drags them back, which reads in game as the push not working.
+        if (entity instanceof LivingEntity living) {
+            living.applyPostImpulseGraceTime(PUSH_GRACE_TICKS);
         }
         NOCLIP.set(null);
     }
@@ -339,22 +374,19 @@ public class SnakeMovingBlockEntity extends BlockEntity {
      * Hurts an entity the block is closing in on with nowhere left to go. Without this, anything
      * squeezed between a snake and a wall would simply be shoved through it.
      */
-    private static void crushIfStillInside(Level level, BlockPos pos, float newProgress, SnakeMovingBlockEntity self, Entity entity) {
+    private static void crushIfStillInside(Level level, BlockPos pos, float to, SnakeMovingBlockEntity self, Entity entity) {
         if (level.isClientSide()) {
             return;
         }
-        float offset = self.movement == SnakeMovement.HEAD ? newProgress - 1.0F : newProgress;
-        AABB after = self.movedState.getCollisionShape(level, pos).bounds()
-                .move(pos.getX(), pos.getY(), pos.getZ())
-                .move(self.direction.getStepX() * offset, self.direction.getStepY() * offset, self.direction.getStepZ() * offset);
+        AABB after = self.offsetTo(pos, self.movedState.getCollisionShape(level, pos).bounds(), to);
         if (after.intersects(entity.getBoundingBox())) {
             entity.hurt(level.damageSources().inWall(), CRUSH_DAMAGE);
         }
     }
 
-    /** The block's box, placed where the block is right now. */
-    private AABB offsetToProgress(BlockPos pos, AABB box) {
-        float offset = this.collisionOffset();
+    /** The block's box, placed where the block stands at {@code progress} through its step. */
+    private AABB offsetTo(BlockPos pos, AABB box, float progress) {
+        float offset = this.offsetOf(progress);
         return box.move(pos.getX() + this.direction.getStepX() * offset,
                 pos.getY() + this.direction.getStepY() * offset,
                 pos.getZ() + this.direction.getStepZ() * offset);
