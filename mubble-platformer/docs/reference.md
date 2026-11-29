@@ -1,6 +1,6 @@
 # Platformer movement: technical reference
 
-How the platformer movement layer is given to players, the data it reads and the tools it comes with, for pack makers and developers. How it plays is documented for players on the wiki, in [`docs/platformer_movement`](../../docs/platformer_movement); the decisions behind its design are in [the spike](spike.md).
+How the platformer movement layer is given to players, the data it reads and the tools it comes with, for pack makers and developers. How it plays is documented for players on the wiki, in [`docs/platformer_movement`](../../docs/platformer_movement).
 
 When nothing gives a player the layer, nothing changes for them: vanilla movement, vanilla jump, vanilla camera, vanilla animations.
 
@@ -384,3 +384,9 @@ The client predicts its own movement with the same simulation the server runs, a
 A step only climbs higher than planned by the step height of vanilla, and only where vanilla steps up: going sideways, from the ground or landing on it. A player in the air rises by what the simulation planned (a vault, a ledge climb, a corner correction), nothing more.
 
 A change of velocity the simulation did not make is reported along with the step, and has to be explained. A bubble column explains a vertical change of up to `free_impulse` per cell of the column the player is in, honey and slime explain anything that only slows the player down, and a push the server sent in the last `impulse_window_ticks` explains one about that strong (`impulse_margin`). Anything else, such as entities shoving or a water current, is accepted up to `free_impulse` at a time, out of a budget of `free_impulse_budget` that fills back up by `free_impulse_recovery` a tick: under gravity, so that claiming one every tick does not lift a player.
+
+### Limits
+
+- **Latency.** A correction replays the steps the client still remembers, 64 at most (3.2 seconds): a client further behind takes the state of the server as it is, which shows as a snap.
+- **Other movement mods.** A mod moving players in a way the simulation does not know (custom vehicles, grappling hooks, conveyor blocks) looks like an unexplained push, and gets steps rejected. The reason is logged at debug level; such a case needs a suspension rule, or a push the server records.
+- **Other renderers.** Mods replacing or animating the player renderer (emote mods, Figura) may fight the layer over `setupAnim` and `setupRotations`.

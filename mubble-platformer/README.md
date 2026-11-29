@@ -9,7 +9,6 @@ An optional movement layer for Mubble, in the spirit of *Super Mario Odyssey*: c
 
 - **Players**: the wiki pages in [`docs/platformer_movement`](../docs/platformer_movement), published on the [Modded Minecraft Wiki](https://moddedmc.wiki).
 - **Pack makers and developers**: [`docs/reference.md`](docs/reference.md): sources, profiles, moves and their parameters, tags, attributes, animation files, commands and tools.
-- **Design**: [`docs/spike.md`](docs/spike.md): what multiplayer required, and why the layer works as it does.
 
 ## How it works
 
