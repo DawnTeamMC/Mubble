@@ -13,6 +13,8 @@ It stays Minecraft: the player keeps the same hitbox, collides with the same blo
 - [Items and blocks]($platformer_movement/items_and_blocks): attacking, using items, and the blocks that react to the player.
 - [Controls]($platformer_movement/controls): the keys and controller buttons.
 - [Camera]($platformer_movement/camera): the orbit camera and its settings.
+- [Data packs]($platformer_movement/data_packs): giving platformer movement to players, commands, profiles and tags.
+- [Resource packs]($platformer_movement/resource_packs): animations and sounds.
 
 ## When it applies
 
@@ -96,3 +98,5 @@ Moves also show particles, which every player nearby sees. On a controller, they
 ## Multiplayer
 
 Platformer movement works the same in single player and on servers. The server checks every move against the player's input, and sends back a player whose movement does not match.
+
+On a laggy connection, more than 3 seconds behind, the server's correction of a player shows as a snap. Mods that move players in their own way, such as grappling hooks or conveyor belts, can get their moves sent back, and mods that animate or replace the player model, such as emote mods, may not show the animations of the moves.

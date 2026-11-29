@@ -22,5 +22,13 @@
   "camera.mdx": {
     "name": "Camera",
     "icon": "Video"
+  },
+  "data_packs.mdx": {
+    "name": "Data packs",
+    "icon": "Database"
+  },
+  "resource_packs.mdx": {
+    "name": "Resource packs",
+    "icon": "Package"
   }
 }
